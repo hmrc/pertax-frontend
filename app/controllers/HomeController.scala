@@ -116,8 +116,7 @@ class HomeController @Inject() (
         for {
           breathingSpaceIndicator <- fBreathingSpaceIndicator
           eitherPersonDetails     <- fEitherPersonDetails
-          alertBannerContent      <-
-            alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten, true, currentTab == Task)
+          alertBannerContent      <- alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten)
           tabContentCards         <- fTabContentCards
           homePageServices        <- fHomePageServices
           activityTabEnabled      <- fActivityTabEnabled
@@ -230,8 +229,7 @@ class HomeController @Inject() (
         listOfTasks             <- fListOfTasks
         homePageServices        <- fHomePageServices
         eitherPersonDetails     <- fEitherPersonDetails
-        alertBannerContent      <-
-          alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten, isRedesign = false, isTaskTab = false)
+        alertBannerContent      <- alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten)
       } yield {
         val personDetailsOpt = eitherPersonDetails.toOption.flatten
         val nameToDisplay    = Some(personalDetailsNameOrDefault(personDetailsOpt))
