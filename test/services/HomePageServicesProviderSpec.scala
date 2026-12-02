@@ -20,6 +20,7 @@ import config.ConfigDecorator
 import controllers.auth.requests.UserRequest
 import models.*
 import models.admin.ShowTaxCalcTileToggle
+import models.admin.ViewAndChangeLinkUpdateToggle
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import play.api.i18n.{Lang, Messages, MessagesImpl}
@@ -29,6 +30,7 @@ import testUtils.BaseSpec
 import uk.gov.hmrc.auth.core.{ConfidenceLevel, Enrolment}
 import uk.gov.hmrc.auth.core.retrieve.Credentials
 import uk.gov.hmrc.domain.SaUtr
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.mongoFeatureToggles.model.FeatureFlag
 import uk.gov.hmrc.mongoFeatureToggles.services.FeatureFlagService
 import uk.gov.hmrc.sca.models.TrustedHelper
@@ -73,6 +75,10 @@ class HomePageServicesProviderSpec extends BaseSpec {
       userAnswers = UserAnswers.empty
     )
 
+  private def stubLinkUpdate(enabled: Boolean): Unit =
+    when(mockFeatureFlagService.get(eqTo(ViewAndChangeLinkUpdateToggle)))
+      .thenReturn(Future.successful(FeatureFlag(ViewAndChangeLinkUpdateToggle, isEnabled = enabled)))
+
   override def beforeEach(): Unit = {
     super.beforeEach()
     reset(mockConfigDecorator)
@@ -80,6 +86,8 @@ class HomePageServicesProviderSpec extends BaseSpec {
     reset(mockFandFService)
     reset(mockTaiService)
     reset(mockLeppService)
+
+    stubLinkUpdate(enabled = false)
 
     when(mockFeatureFlagService.get(eqTo(ShowTaxCalcTileToggle)))
       .thenReturn(Future.successful(FeatureFlag(ShowTaxCalcTileToggle, isEnabled = false)))
@@ -101,6 +109,110 @@ class HomePageServicesProviderSpec extends BaseSpec {
   }
 
   "getHomePageServices" must {
+    val legacyMergeUrl    =
+      controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
+    val requestAccessUrl  =
+      controllers.routes.SelfAssessmentController.redirectToEnrolForSa.url
+    val viewAndChangeHome = "http://localhost:9081/manage-self-assessment"
+    val chooseTaxYears    = s"$viewAndChangeHome/choose-tax-years-range"
+    val chooseSaTaxYears  = s"$viewAndChangeHome/choose-tax-years-range-sa"
+
+    case class SaTileScenario(
+      name: String,
+      saUserType: SelfAssessmentUserType,
+      combinedLinkOff: Option[String],
+      combinedLinkOn: Option[String],
+      otherSaLinkOff: Option[String],
+      otherSaLinkOn: Option[String]
+    )
+
+    val scenarios = Seq(
+      SaTileScenario(
+        "activated SA with MTD",
+        ActivatedOnlineFilerSelfAssessmentUser(SaUtr("11")),
+        Some(legacyMergeUrl),
+        Some(chooseTaxYears),
+        None,
+        None
+      ),
+      SaTileScenario(
+        "MTD with no SA enrolment",
+        NotEnrolledSelfAssessmentUser(SaUtr("11")),
+        None,
+        Some(viewAndChangeHome),
+        Some(requestAccessUrl),
+        None
+      ),
+      SaTileScenario(
+        "wrong SA credentials with MTD",
+        WrongCredentialsSelfAssessmentUser(SaUtr("11")),
+        Some(legacyMergeUrl),
+        Some(chooseSaTaxYears),
+        None,
+        None
+      ),
+      SaTileScenario(
+        "MTD with SA awaiting activation",
+        NotYetActivatedOnlineFilerSelfAssessmentUser(SaUtr("11")),
+        None,
+        None,
+        Some("activate-sa-url"),
+        Some("activate-sa-url")
+      )
+    )
+
+    for {
+      scenario <- scenarios
+      enabled  <- Seq(false, true)
+    }
+      s"select the expected SA and MTD tiles for ${scenario.name} with the update enabled = $enabled" in {
+        stubLinkUpdate(enabled)
+        when(mockConfigDecorator.viewAndChangeHomeUrl).thenReturn(viewAndChangeHome)
+        when(mockConfigDecorator.viewAndChangeChooseTaxYearsUrl).thenReturn(chooseTaxYears)
+        when(mockConfigDecorator.viewAndChangeChooseSaTaxYearsUrl).thenReturn(chooseSaTaxYears)
+
+        implicit val request: UserRequest[AnyContent] =
+          buildRequest(scenario.saUserType, hasMtdItsaEnrolment = true)
+
+        val result               = service.getHomePageServices().futureValue
+        val expectedCombinedLink = if (enabled) scenario.combinedLinkOn else scenario.combinedLinkOff
+        val expectedOtherSaLink  = if (enabled) scenario.otherSaLinkOn else scenario.otherSaLinkOff
+
+        val combinedTiles = result.myServices.filter(_.id.contains("itsa"))
+        val otherSaTiles  =
+          result.otherServices.filter(tile => tile.id.contains("self-assessment") || tile.id.contains("itsa"))
+
+        combinedTiles.map(_.link) mustBe expectedCombinedLink.toSeq.map(Some(_))
+        combinedTiles.map(_.title) mustBe
+          expectedCombinedLink.toSeq.map(_ => "Self Assessment and Making Tax Digital for Income Tax")
+        combinedTiles.map(_.hintText) mustBe
+          expectedCombinedLink.toSeq.map(_ => Some("View and manage your Income Tax obligations and payments."))
+        otherSaTiles.map(_.link) mustBe expectedOtherSaLink.toSeq
+      }
+
+    Seq(false, true).foreach { enabled =>
+      s"render the expected Welsh combined tile copy with the update enabled = $enabled" in {
+        stubLinkUpdate(enabled)
+        when(mockConfigDecorator.viewAndChangeChooseTaxYearsUrl).thenReturn(chooseTaxYears)
+
+        val request                 =
+          buildRequest(ActivatedOnlineFilerSelfAssessmentUser(SaUtr("11")), hasMtdItsaEnrolment = true)
+        val welshMessages: Messages = MessagesImpl(Lang("cy"), messagesApi)
+        val result                  =
+          service.getHomePageServices()(request, implicitly[HeaderCarrier], welshMessages).futureValue
+
+        val expectedHeading =
+          if (enabled) "Hunanasesiad a’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm"
+          else "Hunanasesiad a Throi Treth yn Ddigidol ar gyfer Treth Incwm"
+        val expectedHint    =
+          if (enabled) "Bwrw golwg dros a rheoli’ch rhwymedigaethau a'ch taliadau Treth Incwm."
+          else "Bwrw golwg dros eich rhwymedigaethau a’ch taliadau Treth Incwm, a’u rheoli."
+
+        val combinedTiles = result.myServices.filter(_.id.contains("itsa"))
+        combinedTiles.map(_.title) mustBe Seq(expectedHeading)
+        combinedTiles.map(_.hintText) mustBe Seq(Some(expectedHint))
+      }
+    }
 
     "return full homepage services for an activated SA user when not a trusted helper" in {
       implicit val request: UserRequest[AnyContent] =

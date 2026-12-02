@@ -21,6 +21,7 @@ import config.ConfigDecorator
 import controllers.auth.requests.UserRequest
 import models.*
 import models.admin.ShowTaxCalcTileToggle
+import models.admin.ViewAndChangeLinkUpdateToggle
 import play.api.i18n.Messages
 import uk.gov.hmrc.auth.core.Enrolment
 import uk.gov.hmrc.http.HeaderCarrier
@@ -58,12 +59,20 @@ class HomePageServicesProvider @Inject() (
       if (isTrustedHelperUser) Future.successful(Seq.empty)
       else fandFService.isAnyFandFRelationships(nino).map(buildTrustedHelperServices(_, isRedesign))
 
+    val hasMtdItsa = userHasMtdItsaEnrolment(request.enrolments)
+
     for {
-      selfAssessmentMy    <- getMySelfAssessment(request.saUserType, request.enrolments, isTrustedHelperUser)
+      updateLinks         <-
+        if (hasMtdItsa && !isTrustedHelperUser) {
+          featureFlagService.get(ViewAndChangeLinkUpdateToggle).map(_.isEnabled)
+        } else {
+          Future.successful(false)
+        }
+      selfAssessmentMy    <- getMySelfAssessment(request.saUserType, hasMtdItsa, isTrustedHelperUser, updateLinks)
       payAsYouEarn        <- getPayAsYouEarn(isRedesign)
       taxCalc             <- getTaxCalculation(isTrustedHelperUser, isRedesign)
       nationalInsurance   <- getNationalInsurance(isRedesign)
-      selfAssessmentOther <- getOtherSelfAssessment(request.saUserType, isTrustedHelperUser)
+      selfAssessmentOther <- getOtherSelfAssessment(request.saUserType, hasMtdItsa, isTrustedHelperUser, updateLinks)
       mtdOther            <- getMtdOtherService(isTrustedHelperUser)
       childBenefit        <- getChildBenefit(isTrustedHelperUser, isRedesign)
       lepp                <- getLepp(isTrustedHelperUser)
@@ -88,15 +97,31 @@ class HomePageServicesProvider @Inject() (
   private def userHasMtdItsaEnrolment(enrolments: Set[Enrolment]): Boolean =
     enrolments.exists(_.key == MtdItsaEnrolmentKey)
 
-  private def combinedMtdSaTile(href: String)(implicit messages: Messages): MyService =
+  private def combinedMtdSaTile(href: String, updateLinks: Boolean)(implicit
+    messages: Messages
+  ): MyService = {
+    val (headingKey, hintKey) =
+      if (updateLinks) {
+        (
+          "label.mtd_for_itsa_view_and_change",
+          "label.view_and_manage_your_income_tax_obligations_and_payments_view_and_change"
+        )
+      } else {
+        (
+          "label.mtd_for_itsa",
+          "label.view_and_manage_your_income_tax_obligations_and_payments"
+        )
+      }
+
     MyService(
-      messages("label.mtd_for_itsa"),
+      messages(headingKey),
       Some(href),
-      Some(messages("label.view_and_manage_your_income_tax_obligations_and_payments")),
+      Some(messages(hintKey)),
       gaAction = Some("Income"),
       gaLabel = Some("MTD IT & SA"),
       id = Some("itsa")
     )
+  }
 
   private def mySaTile(href: String, body: String)(implicit messages: Messages): MyService =
     MyService(
@@ -130,31 +155,34 @@ class HomePageServicesProvider @Inject() (
 
   private def getMySelfAssessment(
     saUserType: SelfAssessmentUserType,
-    enrolments: Set[Enrolment],
-    isTrustedHelperUser: Boolean
+    hasMtdItsa: Boolean,
+    isTrustedHelperUser: Boolean,
+    updateLinks: Boolean
   )(implicit messages: Messages): Future[Option[MyService]] =
     Future.successful {
       if (isTrustedHelperUser) {
         None
       } else {
-        val hasMtdItsa = userHasMtdItsaEnrolment(enrolments)
+        (saUserType, hasMtdItsa, updateLinks) match {
+          case (ActivatedOnlineFilerSelfAssessmentUser(_), true, true) =>
+            Some(combinedMtdSaTile(configDecorator.viewAndChangeChooseTaxYearsUrl, updateLinks = true))
 
-        (saUserType, hasMtdItsa) match {
-          case (ActivatedOnlineFilerSelfAssessmentUser(_), true) =>
+          case (WrongCredentialsSelfAssessmentUser(_), true, true) =>
+            Some(combinedMtdSaTile(configDecorator.viewAndChangeChooseSaTaxYearsUrl, updateLinks = true))
+
+          case (NotEnrolledSelfAssessmentUser(_), true, true) =>
+            Some(combinedMtdSaTile(configDecorator.viewAndChangeHomeUrl, updateLinks = true))
+
+          case (ActivatedOnlineFilerSelfAssessmentUser(_), true, false) |
+              (WrongCredentialsSelfAssessmentUser(_), true, false) =>
             Some(
               combinedMtdSaTile(
-                href = controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
+                controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url,
+                updateLinks = false
               )
             )
 
-          case (WrongCredentialsSelfAssessmentUser(_), true) =>
-            Some(
-              combinedMtdSaTile(
-                href = controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
-              )
-            )
-
-          case (ActivatedOnlineFilerSelfAssessmentUser(_), false) =>
+          case (ActivatedOnlineFilerSelfAssessmentUser(_), false, _) =>
             Some(
               mySaTile(
                 href = controllers.interstitials.routes.InterstitialController.displaySelfAssessment.url,
@@ -162,7 +190,7 @@ class HomePageServicesProvider @Inject() (
               )
             )
 
-          case (WrongCredentialsSelfAssessmentUser(_), false) =>
+          case (WrongCredentialsSelfAssessmentUser(_), false, _) =>
             Some(
               mySaTile(
                 href = controllers.routes.SaWrongCredentialsController.landingPage().url,
@@ -178,14 +206,19 @@ class HomePageServicesProvider @Inject() (
 
   private def getOtherSelfAssessment(
     saUserType: SelfAssessmentUserType,
-    isTrustedHelperUser: Boolean
+    hasMtdItsa: Boolean,
+    isTrustedHelperUser: Boolean,
+    updateLinks: Boolean
   )(implicit messages: Messages): Future[Option[OtherService]] =
     Future.successful {
       if (isTrustedHelperUser) {
         None
       } else {
-        saUserType match {
-          case NotEnrolledSelfAssessmentUser(_) =>
+        (saUserType, hasMtdItsa, updateLinks) match {
+          case (NotEnrolledSelfAssessmentUser(_), true, true) =>
+            None
+
+          case (NotEnrolledSelfAssessmentUser(_), _, _) =>
             Some(
               otherSaTile(
                 title = messages("label.self_assessment"),
@@ -194,7 +227,7 @@ class HomePageServicesProvider @Inject() (
               )
             )
 
-          case NotYetActivatedOnlineFilerSelfAssessmentUser(_) =>
+          case (NotYetActivatedOnlineFilerSelfAssessmentUser(_), _, _) =>
             Some(
               otherSaTile(
                 title = messages("label.self_assessment"),
@@ -202,7 +235,8 @@ class HomePageServicesProvider @Inject() (
                 hint = Some(messages("label.activate_your_self_assessment"))
               )
             )
-          case NonFilerSelfAssessmentUser                      =>
+
+          case (NonFilerSelfAssessmentUser, _, _) =>
             Some(
               otherSaTile(
                 title = messages("label.self_assessment"),

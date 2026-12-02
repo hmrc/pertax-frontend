@@ -221,6 +221,15 @@ class ConfigDecorator @Inject() (
 
   lazy val itsaViewUrl = s"$incomeTaxViewChangeFrontendHost/report-quarterly/income-and-expenses/view?origin=PTA"
 
+  lazy val viewAndChangeHomeUrl: String =
+    s"$incomeTaxViewChangeFrontendHost/manage-self-assessment"
+
+  lazy val viewAndChangeChooseTaxYearsUrl: String =
+    s"$viewAndChangeHomeUrl/choose-tax-years-range"
+
+  lazy val viewAndChangeChooseSaTaxYearsUrl: String =
+    s"$viewAndChangeHomeUrl/choose-tax-years-range-sa"
+
   def getFeedbackSurveyUrl(origin: Origin): String =
     feedbackSurveyFrontendHost + "/feedback/" + enc(origin.origin)
 
