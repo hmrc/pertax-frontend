@@ -272,7 +272,7 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
       val result = helperAtUkTime("2026-12-15T10:00:00").getContent(None)(userRequest, ec, welshMessages).futureValue
 
       result.map(_.toString).getOrElse("") must include(
-        "Hunanasesiad: cyflwynwch eich Ffurflen Dreth a thalwch unrhyw dreth sy’n ddyledus erbyn 31 Ionawr 2027."
+        "Hunanasesiad: cyflwynwch eich Ffurflen Dreth a thalu unrhyw dreth sydd arnoch erbyn 31 Ionawr 2027."
       )
     }
 

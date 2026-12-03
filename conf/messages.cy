@@ -754,7 +754,7 @@ alert_banner.paperlessStatus.unverified_email.link = ddilysu’ch cyfeiriad e-bo
 alert_banner.paperlessStatus.unverified_email.p1 = Mae angen i chi
 
 alert_banner.peak_demand.message = Mae ambell wasanaeth yn brysurach nag arfer. Mae’n bosibl y bydd yn rhaid i chi aros yn hirach i gael mynediad atynt, neu gallwch roi cynnig arall arni yn nes ymlaen.
-alert_banner.sa_peak.message = Hunanasesiad: cyflwynwch eich Ffurflen Dreth a thalwch unrhyw dreth sy’n ddyledus erbyn 31 Ionawr 2027.
+alert_banner.sa_peak.message = Hunanasesiad: cyflwynwch eich Ffurflen Dreth a thalu unrhyw dreth sydd arnoch erbyn 31 Ionawr 2027.
 
 #*************************************************************
 # P85
