@@ -758,6 +758,7 @@ alert_banner.paperlessStatus.bounced_email.p2.start = Please
 alert_banner.paperlessStatus.bounced_email.link = check your email address
 alert_banner.paperlessStatus.bounced_email.p2.end = now.
 alert_banner.peak_demand.message = Some services are busier than usual. You might wait longer to access them, or try again later.
+alert_banner.sa_peak.message = Self Assessment: file your tax return and pay any tax due by 31 January 2027.
 
 #*************************************************************
 # P85

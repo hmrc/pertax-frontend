@@ -22,6 +22,7 @@ import uk.gov.hmrc.domain.SaUtrGenerator
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
 import java.net.{MalformedURLException, URL}
+import java.time.LocalDateTime
 
 class ConfigDecoratorSpec extends BaseSpec {
   val saUtr: String = new SaUtrGenerator().nextSaUtr.utr
@@ -151,6 +152,25 @@ class ConfigDecoratorSpec extends BaseSpec {
         Configuration(inject[Configuration].underlying.withoutPath("feature.alert-shuttering.page.sections"))
 
       new ConfigDecorator(configWithoutSections, inject[ServicesConfig]).shutterPageSections mustBe empty
+    }
+  }
+
+  "saPeakBannerStart and saPeakBannerEnd" must {
+
+    "read the agreed display period from the default application config" in {
+      config.saPeakBannerStart mustBe LocalDateTime.of(2026, 12, 1, 7, 0)
+      config.saPeakBannerEnd mustBe LocalDateTime.of(2027, 2, 1, 0, 0)
+    }
+
+    "read overridden dates from config" in {
+      val overriddenConfig = Configuration(
+        "feature.sa-peak-banner.start" -> "2027-12-01T07:00:00",
+        "feature.sa-peak-banner.end"   -> "2028-02-01T00:00:00"
+      ).withFallback(inject[Configuration])
+
+      val configDecorator = new ConfigDecorator(overriddenConfig, inject[ServicesConfig])
+      configDecorator.saPeakBannerStart mustBe LocalDateTime.of(2027, 12, 1, 7, 0)
+      configDecorator.saPeakBannerEnd mustBe LocalDateTime.of(2028, 2, 1, 0, 0)
     }
   }
 
