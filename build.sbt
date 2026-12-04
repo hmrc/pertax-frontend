@@ -66,10 +66,6 @@ lazy val microservice = Project(appName, file("."))
       "uk.gov.hmrc.hmrcfrontend.views.html.helpers._"
     )
   )
-  .configs(A11yTest)
-  .settings(ScalafmtPlugin.scalafmtConfigSettings(A11yTest): _*)
-  .settings(headerSettings(A11yTest) *)
-  .settings(automateHeaderSettings(A11yTest))
 
 Test / parallelExecution := true
 Test / Keys.fork := true
