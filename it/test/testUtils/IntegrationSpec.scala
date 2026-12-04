@@ -404,6 +404,9 @@ trait IntegrationSpec
     when(mockFeatureFlagService.get(ArgumentMatchers.eq(PeakDemandBannerToggle)))
       .thenReturn(Future.successful(FeatureFlag(PeakDemandBannerToggle, isEnabled = false)))
 
+    when(mockFeatureFlagService.get(ArgumentMatchers.eq(SaPeakBannerToggle)))
+      .thenReturn(Future.successful(FeatureFlag(SaPeakBannerToggle, isEnabled = false)))
+
     server.stubFor(
       post(urlEqualTo("/auth/authorise"))
         .willReturn(aResponse().withBody(authResponse))

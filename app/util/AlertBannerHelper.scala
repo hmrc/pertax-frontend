@@ -18,17 +18,19 @@ package util
 
 import cats.implicits.catsStdInstancesForFuture
 import com.google.inject.Inject
+import config.ConfigDecorator
 import connectors.PreferencesFrontendConnector
 import controllers.auth.requests.UserRequest
 import models.*
-import models.admin.{AlertBannerPaperlessStatusToggle, HomePageChangesBannerToggle, PeakDemandBannerToggle, ShowPlannedOutageBannerToggle, VoluntaryContributionsAlertToggle}
+import models.admin.{AlertBannerPaperlessStatusToggle, HomePageChangesBannerToggle, PeakDemandBannerToggle, SaPeakBannerToggle, ShowPlannedOutageBannerToggle, VoluntaryContributionsAlertToggle}
 import play.api.i18n.Messages
 import play.api.mvc.AnyContent
 import play.twirl.api.Html
 import uk.gov.hmrc.mongoFeatureToggles.services.FeatureFlagService
 import views.html.components.alertBanner.paperlessStatus.{bouncedEmail, unverifiedEmail}
-import views.html.components.alertBanner.{addressFixBanner, newHomePageChangesBanner, peakDemandBanner, shutteringBanner, voluntaryContributionsAlertView}
+import views.html.components.alertBanner.{addressFixBanner, newHomePageChangesBanner, peakDemandBanner, saPeakBanner, shutteringBanner, voluntaryContributionsAlertView}
 
+import java.time.{Clock, LocalDateTime, ZoneId}
 import scala.concurrent.{ExecutionContext, Future}
 
 class AlertBannerHelper @Inject() (
@@ -40,7 +42,10 @@ class AlertBannerHelper @Inject() (
   peakDemandBannerView: peakDemandBanner,
   addressFixBannerView: addressFixBanner,
   shutteringBannerView: shutteringBanner,
-  newHomePageChangesBannerView: newHomePageChangesBanner
+  newHomePageChangesBannerView: newHomePageChangesBanner,
+  saPeakBannerView: saPeakBanner,
+  configDecorator: ConfigDecorator,
+  clock: Clock
 ) {
 
   def getContent(personDetails: Option[PersonDetails])(implicit
@@ -53,7 +58,8 @@ class AlertBannerHelper @Inject() (
       getPeakDemandBannerContent,
       getAddressFixBannerContent(personDetails),
       getPaperlessStatusBannerContent,
-      getHomePageChangesBannerContent
+      getHomePageChangesBannerContent,
+      getSaPeakBannerContent
     )
     Future.sequence(contentFutures).map(_.collectFirst { case Some(html) => html })
   }
@@ -83,6 +89,21 @@ class AlertBannerHelper @Inject() (
     featureFlagService.get(PeakDemandBannerToggle).map {
       case toggle if toggle.isEnabled => Some(peakDemandBannerView())
       case _                          => None
+    }
+
+  private def isWithinSaPeakBannerWindow: Boolean = {
+    val nowInUk = LocalDateTime.now(clock.withZone(ZoneId.of("Europe/London")))
+    !nowInUk.isBefore(configDecorator.saPeakBannerStart) && nowInUk.isBefore(configDecorator.saPeakBannerEnd)
+  }
+
+  private def getSaPeakBannerContent(implicit ec: ExecutionContext, messages: Messages): Future[Option[Html]] =
+    if (isWithinSaPeakBannerWindow) {
+      featureFlagService.get(SaPeakBannerToggle).map {
+        case toggle if toggle.isEnabled => Some(saPeakBannerView())
+        case _                          => None
+      }
+    } else {
+      Future.successful(None)
     }
 
   private def getShutteringBannerContent(implicit ec: ExecutionContext, messages: Messages): Future[Option[Html]] =

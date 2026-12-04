@@ -23,7 +23,7 @@ import play.api.Configuration
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
 import java.net.{URL, URLEncoder}
-import java.time.LocalDate
+import java.time.{LocalDate, LocalDateTime}
 
 @Singleton
 class ConfigDecorator @Inject() (
@@ -324,6 +324,11 @@ class ConfigDecorator @Inject() (
     runModeConfiguration
       .getOptional[String]("external-url.lepp.paymentsUrl")
       .getOrElse(leppStartUrl.replace("start", "payments"))
+
+  lazy val saPeakBannerStart: LocalDateTime =
+    LocalDateTime.parse(runModeConfiguration.get[String]("feature.sa-peak-banner.start"))
+  lazy val saPeakBannerEnd: LocalDateTime   =
+    LocalDateTime.parse(runModeConfiguration.get[String]("feature.sa-peak-banner.end"))
 
   lazy val addressChangeBannerTextEn: String       =
     runModeConfiguration.get[String]("feature.address-change-error.banner.paragraph.en")
