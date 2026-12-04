@@ -25,7 +25,6 @@ object AppDependencies {
 
   val test: Seq[ModuleID] = Seq(
     "uk.gov.hmrc" %% s"sca-wrapper-test-$playVersion"                  % scaWrapperVersion,
-    "uk.gov.hmrc" %% s"scalatest-accessibility-linter-$playVersion"    % "2.1.0",
     "uk.gov.hmrc" %% s"mongo-feature-toggles-client-test-$playVersion" % mongoFeatureClientVersion
   ).map(_ % "test")
 
