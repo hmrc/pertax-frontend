@@ -34,6 +34,7 @@ object AllFeatureFlags {
     AddressChangeAllowedToggle,
     VoluntaryContributionsAlertToggle,
     PeakDemandBannerToggle,
+    SaPeakBannerToggle,
     GetPersonFromCitizenDetailsToggle,
     PayeToPegaRedirectToggle,
     MDTITAdvertToggle,
@@ -153,6 +154,15 @@ case object PeakDemandBannerToggle extends FeatureFlagName {
   override val description: Option[String] = Some(
     "Enable/disable the banner on PTA home page informing users about high-demand periods or failures affecting service availability"
   )
+}
+
+case object SaPeakBannerToggle extends FeatureFlagName {
+  override val name: String = "sa-peak-banner-toggle"
+
+  override val description: Option[String] = Some(
+    "Enable/disable the Self Assessment peak banner on the PTA home page. The banner only shows between feature.sa-peak-banner.start and feature.sa-peak-banner.end (UK time)"
+  )
+  override val defaultState: Boolean       = true
 }
 
 case object GetPersonFromCitizenDetailsToggle extends FeatureFlagName {
