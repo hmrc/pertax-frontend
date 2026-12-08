@@ -144,6 +144,14 @@ class HomePageServicesProviderSpec extends BaseSpec {
         None
       ),
       SaTileScenario(
+        "MTD with NonFiler SA status",
+        NonFilerSelfAssessmentUser,
+        None,
+        Some(viewAndChangeHome),
+        Some(controllers.interstitials.routes.InterstitialController.displaySaRegistrationPage.url),
+        None
+      ),
+      SaTileScenario(
         "wrong SA credentials with MTD",
         WrongCredentialsSelfAssessmentUser(SaUtr("11")),
         Some(legacyMergeUrl),
