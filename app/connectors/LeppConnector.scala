@@ -23,7 +23,6 @@ import com.google.inject.{Inject, Singleton}
 import config.ConfigDecorator
 import models.LeppSummaryResponse
 import play.api.Logging
-import play.api.http.Status.UNAUTHORIZED
 import play.api.mvc.Request
 import services.CacheService
 import uk.gov.hmrc.http.HttpReads.Implicits.*
@@ -74,11 +73,9 @@ class DefaultLeppConnector @Inject() (
         .transform(_.withRequestTimeout(configDecorator.leppTimeoutInMilliseconds.milliseconds))
         .execute[Either[UpstreamErrorResponse, HttpResponse]](readEitherOf(readRaw), ec)
         .map {
-          case Right(response)                                 =>
+          case Right(response) =>
             Right(response.json.as[LeppSummaryResponse])
-          case Left(error) if error.statusCode == UNAUTHORIZED =>
-            Right(LeppSummaryResponse("Unauthorised"))
-          case Left(error)                                     =>
+          case Left(error)     =>
             Left(error)
         }
     })
