@@ -48,7 +48,7 @@ class AlertBannerHelper @Inject() (
   clock: Clock
 ) {
 
-  def getContent(personDetails: Option[PersonDetails])(implicit
+  def getContent(personDetails: Option[PersonDetails], isRedesign: Boolean = false)(implicit
     request: UserRequest[AnyContent],
     ec: ExecutionContext,
     messages: Messages
@@ -58,7 +58,7 @@ class AlertBannerHelper @Inject() (
       getPeakDemandBannerContent,
       getAddressFixBannerContent(personDetails),
       getPaperlessStatusBannerContent,
-      getHomePageChangesBannerContent,
+      getHomePageChangesBannerContent(isRedesign),
       getSaPeakBannerContent
     )
     Future.sequence(contentFutures).map(_.collectFirst { case Some(html) => html })
@@ -132,9 +132,11 @@ class AlertBannerHelper @Inject() (
       }
     }
 
-  def getHomePageChangesBannerContent(implicit ec: ExecutionContext, messages: Messages): Future[Option[Html]] =
+  def getHomePageChangesBannerContent(
+    isRedesign: Boolean
+  )(implicit ec: ExecutionContext, messages: Messages): Future[Option[Html]] =
     featureFlagService.get(HomePageChangesBannerToggle).map {
-      case toggle if toggle.isEnabled => Some(newHomePageChangesBannerView())
+      case toggle if toggle.isEnabled => Some(newHomePageChangesBannerView(isRedesign))
       case _                          => None
     }
 }

@@ -71,6 +71,7 @@ GET         /personal-account/sa-enrolment                                      
 GET         /personal-account/national-insurance-summary                               controllers.interstitials.InterstitialController.displayNationalInsurance
 GET         /personal-account/your-national-insurance-state-pension                    controllers.interstitials.InterstitialController.displayNISP
 GET         /personal-account/news/:newsSectionId                                      controllers.interstitials.InterstitialController.displayNewsAndUpdates(newsSectionId: String)
+GET         /personal-account/improving-your-personal-tax-account                      controllers.interstitials.InterstitialController.improvingYourPersonalTaxAccount
 GET         /personal-account/breathing-space                                          controllers.interstitials.InterstitialController.displayBreathingSpaceDetails
 GET         /personal-account/national-insurance-summary/print-letter                  controllers.NiLetterController.printNationalInsuranceNumber
 GET         /personal-account/national-insurance-summary/save-letter-as-pdf            controllers.NiLetterController.saveNationalInsuranceNumberAsPdf

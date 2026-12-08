@@ -50,7 +50,7 @@
                 <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
                 @for(newsAndContentModel <- newsAndContentModelList.filter(_ != selectedNewsSection)) {
                     <li>
-                        <a class="govuk-link govuk-link--no-visited-state" href="./@newsAndContentModel.newsSectionName">@newsAndContentModel.shortDescription</a>
+                        <a class="govuk-link govuk-link--no-visited-state" href="@controllers.interstitials.routes.InterstitialController.displayNewsAndUpdates(newsAndContentModel.newsSectionName).url">@newsAndContentModel.shortDescription</a>
                     </li>
                 }
                 </ul>

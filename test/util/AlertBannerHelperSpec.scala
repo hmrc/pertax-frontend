@@ -67,6 +67,14 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
   }
 
   override lazy val app: Application = localGuiceApplicationBuilder()
+    .configure(
+      "feature.homepage-update-banner.paragraph.en"        -> "Updated homepage. {news} and {feedback}.",
+      "feature.homepage-update-banner.newsLinkText.en"     -> "Read the changes",
+      "feature.homepage-update-banner.feedbackLinkText.en" -> "share your feedback",
+      "feature.homepage-update-banner.paragraph.cy"        -> "Hafan wedi diweddaru. {feedback} a {news}.",
+      "feature.homepage-update-banner.newsLinkText.cy"     -> "Dysgwch beth sydd wedi newid",
+      "feature.homepage-update-banner.feedbackLinkText.cy" -> "rhowch eich adborth"
+    )
     .overrides(
       bind[PreferencesFrontendConnector].toInstance(mockPreferencesFrontendConnector)
     )
@@ -162,6 +170,16 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
       val result = alertBannerHelper.getContent(None).futureValue
 
       result mustBe Some(newHomePageChangesBannerView())
+
+      val redesignedBanner = alertBannerHelper.getContent(None, isRedesign = true).futureValue.get.body
+      redesignedBanner must include("/personal-account/improving-your-personal-tax-account")
+      redesignedBanner must include("/contact/beta-feedback?service=PTA&amp;referrerUrl=")
+      redesignedBanner must include("share your feedback")
+      redesignedBanner must include("Read the changes")
+
+      val welshBanner = newHomePageChangesBannerView(isRedesign = true)(MessagesImpl(Lang("cy"), messagesApi)).body
+      welshBanner                                must include("Hafan wedi diweddaru.")
+      welshBanner.indexOf("rhowch eich adborth") must be < welshBanner.indexOf("Dysgwch beth sydd wedi newid")
     }
 
     "return None " when
