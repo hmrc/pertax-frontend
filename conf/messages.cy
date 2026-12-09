@@ -862,6 +862,9 @@ label.task_paragraph=Gall gymryd hyd at 10 diwrnod i’r tasgau sydd wedi’u cw
 
 new_home_page_banner.text=Mae hafan eich Cyfrif Treth Personol wedi’i diweddaru.
 new_home_page_banner.link_text=Dysgwch rhagor am yr hyn sydd wedi newid
+redesigned_home_page_banner.text=Mae tudalen hafan eich cyfrif treth personol wedi cael ei diweddaru. {0} a {1} er mwyn ein helpu i wella.
+redesigned_home_page_banner.news=Dysgwch beth sydd wedi newid
+redesigned_home_page_banner.feedback=rhowch eich adborth
 
 
 label.mtdit.claim.p1.prefix=Rydych wedi’ch cofrestru ar gyfer y cynllun

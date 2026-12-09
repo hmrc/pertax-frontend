@@ -236,9 +236,6 @@ class ConfigDecorator @Inject() (
   lazy val manageTaxAgentsUrl: String =
     s"$agentClientRelationshipsFrontendHost/agent-client-relationships/manage-your-tax-agents"
 
-  def homepageUpdateBannerText(field: String, language: String): String =
-    runModeConfiguration.getOptional[String](s"feature.homepage-update-banner.$field.$language").getOrElse("")
-
   lazy val shutterBannerParagraphEn: String =
     runModeConfiguration.getOptional[String]("feature.alert-shuttering.banner.paragraph.en").getOrElse("")
   lazy val shutterBannerParagraphCy: String =

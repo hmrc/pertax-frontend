@@ -850,6 +850,9 @@ label.task_paragraph=It can take up to 10 days for completed tasks to be removed
 
 new_home_page_banner.text=Your personal tax account homepage has been updated.
 new_home_page_banner.link_text=Find out what’s changed
+redesigned_home_page_banner.text=Your personal tax account homepage has been updated. {0} and {1} to help us improve it.
+redesigned_home_page_banner.news=Find out what’s changed
+redesigned_home_page_banner.feedback=share your feedback
 
 label.mtdit.claim.p1.prefix=You are signed up for
 label.mtdit.claim.p1.linkText=Making Tax Digital for Income Tax

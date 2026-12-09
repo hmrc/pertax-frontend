@@ -67,14 +67,6 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
   }
 
   override lazy val app: Application = localGuiceApplicationBuilder()
-    .configure(
-      "feature.homepage-update-banner.paragraph.en"        -> "Updated homepage. {news} and {feedback}.",
-      "feature.homepage-update-banner.newsLinkText.en"     -> "Read the changes",
-      "feature.homepage-update-banner.feedbackLinkText.en" -> "share your feedback",
-      "feature.homepage-update-banner.paragraph.cy"        -> "Hafan wedi diweddaru. {feedback} a {news}.",
-      "feature.homepage-update-banner.newsLinkText.cy"     -> "Dysgwch beth sydd wedi newid",
-      "feature.homepage-update-banner.feedbackLinkText.cy" -> "rhowch eich adborth"
-    )
     .overrides(
       bind[PreferencesFrontendConnector].toInstance(mockPreferencesFrontendConnector)
     )
@@ -173,13 +165,16 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
 
       val redesignedBanner = alertBannerHelper.getContent(None, isRedesign = true).futureValue.get.body
       redesignedBanner must include("/personal-account/improving-your-personal-tax-account")
-      redesignedBanner must include("/contact/beta-feedback?service=PTA&amp;referrerUrl=")
+      redesignedBanner must include(
+        "https://www.tax.service.gov.uk/contact/beta-feedback?service=PTA&amp;referrerUrl=https%3A%2F%2Fwww.tax.service.gov.uk%2Fpersonal-account&amp;useServiceNavigation"
+      )
       redesignedBanner must include("share your feedback")
-      redesignedBanner must include("Read the changes")
+      redesignedBanner must include("Find out what’s changed")
 
       val welshBanner = newHomePageChangesBannerView(isRedesign = true)(MessagesImpl(Lang("cy"), messagesApi)).body
-      welshBanner                                must include("Hafan wedi diweddaru.")
-      welshBanner.indexOf("rhowch eich adborth") must be < welshBanner.indexOf("Dysgwch beth sydd wedi newid")
+      welshBanner must include("Mae tudalen hafan eich cyfrif treth personol wedi cael ei diweddaru.")
+      welshBanner must include("Dysgwch beth sydd wedi newid</a> a <a")
+      welshBanner must include("rhowch eich adborth</a> er mwyn ein helpu i wella.")
     }
 
     "return None " when

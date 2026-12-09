@@ -14,20 +14,19 @@
  * limitations under the License.
  *@
 
-@import config.ConfigDecorator
 @import play.twirl.api.HtmlFormat
 
-@this(configDecorator: ConfigDecorator)
+@this()
 
 @(isRedesign: Boolean = false)(implicit messages: Messages)
-@paragraph = @{ configDecorator.homepageUpdateBannerText("paragraph", messages.lang.code) }
-@newsLabel = @{ configDecorator.homepageUpdateBannerText("newsLinkText", messages.lang.code) }
-@feedbackLabel = @{ configDecorator.homepageUpdateBannerText("feedbackLinkText", messages.lang.code) }
+@paragraph = @{ messages("redesigned_home_page_banner.text", "{news}", "{feedback}") }
+@newsLabel = @{ messages("redesigned_home_page_banner.news") }
+@feedbackLabel = @{ messages("redesigned_home_page_banner.feedback") }
 @newsLink = {<a class="govuk-notification-banner__link" href="@controllers.interstitials.routes.InterstitialController.improvingYourPersonalTaxAccount.url">@newsLabel</a>}
-@feedbackLink = {<a class="govuk-notification-banner__link" href="/contact/beta-feedback?service=PTA&amp;referrerUrl=https%3A%2F%2Fwww.tax.service.gov.uk%2Fpersonal-account&amp;useServiceNavigation">@feedbackLabel</a>}
+@feedbackLink = {<a class="govuk-notification-banner__link" href="https://www.tax.service.gov.uk/contact/beta-feedback?service=PTA&amp;referrerUrl=https%3A%2F%2Fwww.tax.service.gov.uk%2Fpersonal-account&amp;useServiceNavigation">@feedbackLabel</a>}
 
 <p class="govuk-notification-banner__heading">
-@if(isRedesign && paragraph.contains("{news}") && paragraph.contains("{feedback}") && newsLabel.nonEmpty && feedbackLabel.nonEmpty) {
+@if(isRedesign) {
  @HtmlFormat.fill("""\{news\}|\{feedback\}|[^{]+|\{""".r.findAllIn(paragraph).map {
    case "{news}" => newsLink
    case "{feedback}" => feedbackLink
