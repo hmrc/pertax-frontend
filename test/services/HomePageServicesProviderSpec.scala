@@ -209,16 +209,10 @@ class HomePageServicesProviderSpec extends BaseSpec {
         val result                  =
           service.getHomePageServices()(request, implicitly[HeaderCarrier], welshMessages).futureValue
 
-        val expectedHeading =
-          if (enabled) "Hunanasesiad a’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm"
-          else "Hunanasesiad a Throi Treth yn Ddigidol ar gyfer Treth Incwm"
-        val expectedHint    =
-          if (enabled) "Bwrw golwg dros a rheoli’ch rhwymedigaethau a'ch taliadau Treth Incwm."
-          else "Bwrw golwg dros eich rhwymedigaethau a’ch taliadau Treth Incwm, a’u rheoli."
-
         val combinedTiles = result.myServices.filter(_.id.contains("itsa"))
-        combinedTiles.map(_.title) mustBe Seq(expectedHeading)
-        combinedTiles.map(_.hintText) mustBe Seq(Some(expectedHint))
+        combinedTiles.map(_.title) mustBe Seq("Hunanasesiad a Throi Treth yn Ddigidol ar gyfer Treth Incwm")
+        combinedTiles.map(_.hintText) mustBe
+          Seq(Some("Bwrw golwg dros eich rhwymedigaethau a’ch taliadau Treth Incwm, a’u rheoli."))
       }
     }
 
