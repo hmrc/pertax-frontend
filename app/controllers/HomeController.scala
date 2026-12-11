@@ -116,7 +116,7 @@ class HomeController @Inject() (
         for {
           breathingSpaceIndicator <- fBreathingSpaceIndicator
           eitherPersonDetails     <- fEitherPersonDetails
-          alertBannerContent      <- alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten)
+          alertBannerContent      <- alertBannerHelper.getContent(eitherPersonDetails.toOption.flatten, isRedesign = true)
           tabContentCards         <- fTabContentCards
           homePageServices        <- fHomePageServices
           activityTabEnabled      <- fActivityTabEnabled

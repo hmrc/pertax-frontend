@@ -205,6 +205,9 @@ class InterstitialController @Inject() (
     }
   }
 
+  def improvingYourPersonalTaxAccount: Action[AnyContent] =
+    displayNewsAndUpdates("improvingYourPersonalTaxAccount")
+
   def displayNewsAndUpdates(newsSectionId: String): Action[AnyContent] = authenticate { implicit request =>
     if (configDecorator.isNewsAndUpdatesTileEnabled) {
       val models = newsAndTilesConfig.getNewsAndContentModelList()

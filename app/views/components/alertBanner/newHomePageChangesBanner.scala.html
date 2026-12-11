@@ -14,9 +14,25 @@
  * limitations under the License.
  *@
 
+@import play.twirl.api.HtmlFormat
+
 @this()
 
-@()(implicit messages: Messages)
+@(isRedesign: Boolean = false)(implicit messages: Messages)
+@paragraph = @{ messages("redesigned_home_page_banner.text", "{news}", "{feedback}") }
+@newsLabel = @{ messages("redesigned_home_page_banner.news") }
+@feedbackLabel = @{ messages("redesigned_home_page_banner.feedback") }
+@newsLink = {<a class="govuk-notification-banner__link" href="@controllers.interstitials.routes.InterstitialController.improvingYourPersonalTaxAccount.url">@newsLabel</a>}
+@feedbackLink = {<a class="govuk-notification-banner__link" href="https://www.tax.service.gov.uk/contact/beta-feedback?service=PTA&amp;referrerUrl=https%3A%2F%2Fwww.tax.service.gov.uk%2Fpersonal-account&amp;useServiceNavigation">@feedbackLabel</a>}
+
 <p class="govuk-notification-banner__heading">
+@if(isRedesign) {
+ @HtmlFormat.fill("""\{news\}|\{feedback\}|[^{]+|\{""".r.findAllIn(paragraph).map {
+   case "{news}" => newsLink
+   case "{feedback}" => feedbackLink
+   case text => HtmlFormat.escape(text)
+ }.toList)
+} else {
  @messages("new_home_page_banner.text") <a class="govuk-notification-banner__link" href="@controllers.interstitials.routes.InterstitialController.displayNewsAndUpdates("homepageUpdate").url">@messages("new_home_page_banner.link_text")</a>.
+}
 </p>

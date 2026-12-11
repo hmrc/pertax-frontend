@@ -162,6 +162,19 @@ class AlertBannerHelperSpec extends BaseSpec with IntegrationPatience {
       val result = alertBannerHelper.getContent(None).futureValue
 
       result mustBe Some(newHomePageChangesBannerView())
+
+      val redesignedBanner = alertBannerHelper.getContent(None, isRedesign = true).futureValue.get.body
+      redesignedBanner must include("/personal-account/improving-your-personal-tax-account")
+      redesignedBanner must include(
+        "https://www.tax.service.gov.uk/contact/beta-feedback?service=PTA&amp;referrerUrl=https%3A%2F%2Fwww.tax.service.gov.uk%2Fpersonal-account&amp;useServiceNavigation"
+      )
+      redesignedBanner must include("share your feedback")
+      redesignedBanner must include("Find out what’s changed")
+
+      val welshBanner = newHomePageChangesBannerView(isRedesign = true)(MessagesImpl(Lang("cy"), messagesApi)).body
+      welshBanner must include("Mae tudalen hafan eich cyfrif treth personol wedi cael ei diweddaru.")
+      welshBanner must include("Dysgwch beth sydd wedi newid</a> a <a")
+      welshBanner must include("rhowch eich adborth</a> er mwyn ein helpu i wella.")
     }
 
     "return None " when
