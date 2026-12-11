@@ -21,6 +21,7 @@ import config.ConfigDecorator
 import controllers.auth.requests.UserRequest
 import models.*
 import models.admin.ShowTaxCalcTileToggle
+import models.admin.ViewAndChangeLinkUpdateToggle
 import play.api.i18n.Messages
 import uk.gov.hmrc.auth.core.Enrolment
 import uk.gov.hmrc.http.HeaderCarrier
@@ -63,7 +64,7 @@ class HomePageServicesProvider @Inject() (
       payAsYouEarn        <- getPayAsYouEarn(isRedesign)
       taxCalc             <- getTaxCalculation(isTrustedHelperUser, isRedesign)
       nationalInsurance   <- getNationalInsurance(isRedesign)
-      selfAssessmentOther <- getOtherSelfAssessment(request.saUserType, isTrustedHelperUser)
+      selfAssessmentOther <- getOtherSelfAssessment(request.saUserType, request.enrolments, isTrustedHelperUser)
       mtdOther            <- getMtdOtherService(isTrustedHelperUser)
       childBenefit        <- getChildBenefit(isTrustedHelperUser, isRedesign)
       lepp                <- getLepp(isTrustedHelperUser)
@@ -133,87 +134,100 @@ class HomePageServicesProvider @Inject() (
     enrolments: Set[Enrolment],
     isTrustedHelperUser: Boolean
   )(implicit messages: Messages): Future[Option[MyService]] =
-    Future.successful {
-      if (isTrustedHelperUser) {
-        None
-      } else {
-        val hasMtdItsa = userHasMtdItsaEnrolment(enrolments)
 
-        (saUserType, hasMtdItsa) match {
-          case (ActivatedOnlineFilerSelfAssessmentUser(_), true) =>
-            Some(
-              combinedMtdSaTile(
-                href = controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
-              )
+    featureFlagService.get(ViewAndChangeLinkUpdateToggle).map(_.isEnabled).map { mtdEnabled =>
+
+      val hasMtdItsa = userHasMtdItsaEnrolment(enrolments)
+
+      (saUserType, hasMtdItsa, mtdEnabled) match {
+
+        case (_, _, _) if isTrustedHelperUser =>
+          None
+
+        case (ActivatedOnlineFilerSelfAssessmentUser(_), true, true) =>
+          Some(combinedMtdSaTile(configDecorator.viewAndChangeChooseTaxYearsUrl))
+
+        case (WrongCredentialsSelfAssessmentUser(_), true, true) =>
+          Some(combinedMtdSaTile(configDecorator.viewAndChangeChooseSaTaxYearsUrl))
+
+        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) =>
+          Some(combinedMtdSaTile(configDecorator.viewAndChangeHomeUrl))
+
+        case (ActivatedOnlineFilerSelfAssessmentUser(_), true, false) |
+            (WrongCredentialsSelfAssessmentUser(_), true, false) =>
+          Some(
+            combinedMtdSaTile(
+              controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
             )
+          )
 
-          case (WrongCredentialsSelfAssessmentUser(_), true) =>
-            Some(
-              combinedMtdSaTile(
-                href = controllers.interstitials.routes.InterstitialController.displayItsaMergePage.url
-              )
+        case (ActivatedOnlineFilerSelfAssessmentUser(_), false, _) =>
+          Some(
+            mySaTile(
+              href = controllers.interstitials.routes.InterstitialController.displaySelfAssessment.url,
+              body = messages("label.viewAndManageSA", (current.currentYear + 1).toString)
             )
+          )
 
-          case (ActivatedOnlineFilerSelfAssessmentUser(_), false) =>
-            Some(
-              mySaTile(
-                href = controllers.interstitials.routes.InterstitialController.displaySelfAssessment.url,
-                body = messages("label.viewAndManageSA", (current.currentYear + 1).toString)
-              )
+        case (WrongCredentialsSelfAssessmentUser(_), false, _) =>
+          Some(
+            mySaTile(
+              href = controllers.routes.SaWrongCredentialsController.landingPage().url,
+              body = messages("title.signed_in_wrong_account.stop")
             )
+          )
 
-          case (WrongCredentialsSelfAssessmentUser(_), false) =>
-            Some(
-              mySaTile(
-                href = controllers.routes.SaWrongCredentialsController.landingPage().url,
-                body = messages("title.signed_in_wrong_account.stop")
-              )
-            )
-
-          case _ =>
-            None
-        }
+        case _ =>
+          None
       }
     }
 
   private def getOtherSelfAssessment(
     saUserType: SelfAssessmentUserType,
+    enrolments: Set[Enrolment],
     isTrustedHelperUser: Boolean
   )(implicit messages: Messages): Future[Option[OtherService]] =
-    Future.successful {
-      if (isTrustedHelperUser) {
-        None
-      } else {
-        saUserType match {
-          case NotEnrolledSelfAssessmentUser(_) =>
-            Some(
-              otherSaTile(
-                title = messages("label.self_assessment"),
-                linkUrl = controllers.routes.SelfAssessmentController.redirectToEnrolForSa.url,
-                hint = Some(messages("label.request_access_to_your_sa"))
-              )
-            )
 
-          case NotYetActivatedOnlineFilerSelfAssessmentUser(_) =>
-            Some(
-              otherSaTile(
-                title = messages("label.self_assessment"),
-                linkUrl = configDecorator.ssoToActivateSaEnrolmentPinUrl,
-                hint = Some(messages("label.activate_your_self_assessment"))
-              )
-            )
-          case NonFilerSelfAssessmentUser                      =>
-            Some(
-              otherSaTile(
-                title = messages("label.self_assessment"),
-                linkUrl = controllers.interstitials.routes.InterstitialController.displaySaRegistrationPage.url,
-                hint = Some(messages("label.other_services.sa.reg.card.hint"))
-              )
-            )
+    featureFlagService.get(ViewAndChangeLinkUpdateToggle).map(_.isEnabled).map { mtdEnabled =>
 
-          case _ =>
-            None
-        }
+      val hasMtdItsa = userHasMtdItsaEnrolment(enrolments)
+
+      (saUserType, hasMtdItsa, mtdEnabled) match {
+
+        case (_, _, _) if isTrustedHelperUser => None
+
+        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) =>
+          None
+
+        case (NotEnrolledSelfAssessmentUser(_), _, _) =>
+          Some(
+            otherSaTile(
+              title = messages("label.self_assessment"),
+              linkUrl = controllers.routes.SelfAssessmentController.redirectToEnrolForSa.url,
+              hint = Some(messages("label.request_access_to_your_sa"))
+            )
+          )
+
+        case (NotYetActivatedOnlineFilerSelfAssessmentUser(_), _, _) =>
+          Some(
+            otherSaTile(
+              title = messages("label.self_assessment"),
+              linkUrl = configDecorator.ssoToActivateSaEnrolmentPinUrl,
+              hint = Some(messages("label.activate_your_self_assessment"))
+            )
+          )
+
+        case (NonFilerSelfAssessmentUser, _, _) =>
+          Some(
+            otherSaTile(
+              title = messages("label.self_assessment"),
+              linkUrl = controllers.interstitials.routes.InterstitialController.displaySaRegistrationPage.url,
+              hint = Some(messages("label.other_services.sa.reg.card.hint"))
+            )
+          )
+
+        case _ =>
+          None
       }
     }
 
