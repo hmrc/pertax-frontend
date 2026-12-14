@@ -45,7 +45,8 @@ object AllFeatureFlags {
     HomePageChangesBannerToggle,
     HomePagePersonalisationToggle,
     PtapActivityTabToggle,
-    TasksAndActivitiesServiceToggle
+    TasksAndActivitiesServiceToggle,
+    ViewAndChangeLinkUpdateToggle
   )
 }
 
@@ -260,5 +261,12 @@ case object TasksAndActivitiesServiceToggle extends FeatureFlagName {
   override val description: Option[String] = Some(
     "Enable retrieval of Your Tasks tab data from the PTA Tasks and Events service"
   )
+  override val defaultState: Boolean       = false
+}
+
+case object ViewAndChangeLinkUpdateToggle extends FeatureFlagName {
+  override val name: String                = "view-and-change-link-update-toggle"
+  override val description: Option[String] =
+    Some("Use the new View & Change destinations for the PTA Self Assessment and MTD tile")
   override val defaultState: Boolean       = false
 }
