@@ -163,9 +163,9 @@ class HomePageServicesProviderSpec extends BaseSpec {
         "MTD with SA awaiting activation",
         NotYetActivatedOnlineFilerSelfAssessmentUser(SaUtr("11")),
         None,
-        None,
+        Some(viewAndChangeHome),
         Some("activate-sa-url"),
-        Some("activate-sa-url")
+        None
       )
     )
 

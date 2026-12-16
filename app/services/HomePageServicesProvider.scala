@@ -150,7 +150,8 @@ class HomePageServicesProvider @Inject() (
         case (WrongCredentialsSelfAssessmentUser(_), true, true) =>
           Some(combinedMtdSaTile(configDecorator.viewAndChangeChooseSaTaxYearsUrl))
 
-        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) =>
+        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) |
+            (NotYetActivatedOnlineFilerSelfAssessmentUser(_), true, true) =>
           Some(combinedMtdSaTile(configDecorator.viewAndChangeHomeUrl))
 
         case (ActivatedOnlineFilerSelfAssessmentUser(_), true, false) |
@@ -196,7 +197,8 @@ class HomePageServicesProvider @Inject() (
 
         case (_, _, _) if isTrustedHelperUser => None
 
-        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) =>
+        case (NotEnrolledSelfAssessmentUser(_), true, true) | (NonFilerSelfAssessmentUser, true, true) |
+            (NotYetActivatedOnlineFilerSelfAssessmentUser(_), true, true) =>
           None
 
         case (NotEnrolledSelfAssessmentUser(_), _, _) =>
