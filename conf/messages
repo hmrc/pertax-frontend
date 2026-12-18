@@ -922,6 +922,7 @@ ptap.support.tab.card.child.benefit.heading=Child Benefit
 ptap.support.tab.card.mariage.allowance.heading=Marriage Allowance
 ptap.support.tab.card.annual.tax.summary.heading=Annual Tax Summary
 ptap.support.tab.card.insurance.state.pension.heading=National Insurance and State Pension
+ptap.support.tab.card.complaint.heading=Complain to HMRC
 ptap.support.tab.cards.header=Support
 
 ptap.support.tab.card.hmrc.online.link.understanding.account=Understanding your personal tax account
@@ -964,3 +965,6 @@ ptap.support.tab.card.insurance.state.pension.link.ni=Find out more about Nation
 ptap.support.tab.card.insurance.state.pension.link.ni.url=https://www.gov.uk/national-insurance
 ptap.support.tab.card.insurance.state.pension.link.enquiries=Income Tax general enquiries, including contact details for National Insurance and State Pension
 ptap.support.tab.card.insurance.state.pension.link.enquiries.url=https://www.gov.uk/find-hmrc-contacts/income-tax-enquiries
+
+ptap.support.tab.card.complaint.link.guidance=Make, update or review a complaint
+ptap.support.tab.card.complaint.link.guidance.url=https://www.gov.uk/complain-about-hmrc
