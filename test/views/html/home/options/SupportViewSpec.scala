@@ -57,8 +57,8 @@ class SupportViewSpec extends ViewSpec {
       document.select("h2.govuk-heading-m").text() mustBe messages("ptap.support.tab.cards.header")
     }
 
-    "render all 7 support cards" in {
-      document.select("div.hmrc-card").size mustBe 7
+    "render all 8 support cards" in {
+      document.select("div.hmrc-card").size mustBe 8
     }
 
     "render all card headings in English" in {
@@ -71,6 +71,7 @@ class SupportViewSpec extends ViewSpec {
       headings must contain(messages("ptap.support.tab.card.mariage.allowance.heading"))
       headings must contain(messages("ptap.support.tab.card.annual.tax.summary.heading"))
       headings must contain(messages("ptap.support.tab.card.insurance.state.pension.heading"))
+      headings must contain(messages("ptap.support.tab.card.complaint.heading"))
     }
 
     "render all card headings in Welsh" in {
@@ -84,10 +85,11 @@ class SupportViewSpec extends ViewSpec {
       headings must contain(welshMessages("ptap.support.tab.card.mariage.allowance.heading"))
       headings must contain(welshMessages("ptap.support.tab.card.annual.tax.summary.heading"))
       headings must contain(welshMessages("ptap.support.tab.card.insurance.state.pension.heading"))
+      headings must contain(welshMessages("ptap.support.tab.card.complaint.heading"))
     }
 
-    "render 17 links in total" in {
-      document.select("a.govuk-link").size mustBe 17
+    "render 18 links in total" in {
+      document.select("a.govuk-link").size mustBe 18
     }
 
     "render no links with target=_blank" in {
@@ -213,6 +215,23 @@ class SupportViewSpec extends ViewSpec {
         document,
         messages("ptap.support.tab.card.insurance.state.pension.link.enquiries"),
         messages("ptap.support.tab.card.insurance.state.pension.link.enquiries.url")
+      )
+    }
+
+    "render Complain to HMRC card link text and href in English" in
+      assertContainsLink(
+        document,
+        "Make, update or review a complaint.",
+        "https://www.gov.uk/complain-about-hmrc"
+      )
+
+    "render Complain to HMRC card link text and href in Welsh" in {
+      val welshDoc = asDocument(page()(welshMessages).toString)
+
+      assertContainsLink(
+        welshDoc,
+        "Gwneud, diweddaru neu adolygu cwyn.",
+        "https://www.gov.uk/cwyno-am-cthem"
       )
     }
 

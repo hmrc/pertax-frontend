@@ -937,6 +937,7 @@ ptap.support.tab.card.child.benefit.heading=Budd-dal Plant
 ptap.support.tab.card.mariage.allowance.heading=Lwfans Priodasol
 ptap.support.tab.card.annual.tax.summary.heading=Crynodeb Treth Blynyddol
 ptap.support.tab.card.insurance.state.pension.heading=Yswiriant Gwladol a Phensiwn y Wladwriaeth 
+ptap.support.tab.card.complaint.heading=Cwyno i CThEF
 ptap.support.tab.cards.header=Cymorth
 
 ptap.support.tab.card.hmrc.online.link.understanding.account=Deall eich Cyfrif Treth Personol
@@ -979,3 +980,6 @@ ptap.support.tab.card.insurance.state.pension.link.ni=Dysgwch ragor am Yswiriant
 ptap.support.tab.card.insurance.state.pension.link.ni.url=https://www.gov.uk/yswiriant-gwladol
 ptap.support.tab.card.insurance.state.pension.link.enquiries=Ymholiadau cyffredinol am Dreth Incwm, gan gynnwys manylion cyswllt ar gyfer Yswiriant Gwladol a Phensiwn y Wladwriaeth
 ptap.support.tab.card.insurance.state.pension.link.enquiries.url=https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy
+
+ptap.support.tab.card.complaint.link.guidance=Gwneud, diweddaru neu adolygu cwyn.
+ptap.support.tab.card.complaint.link.guidance.url=https://www.gov.uk/cwyno-am-cthem

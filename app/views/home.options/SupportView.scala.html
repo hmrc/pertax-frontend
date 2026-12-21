@@ -94,6 +94,12 @@
     ))
 }
 
+@complainToHmrcCard() = @{
+    noLinkCard("ptap.support.tab.card.complaint.heading", Seq(
+        (messages("ptap.support.tab.card.complaint.link.guidance"), messages("ptap.support.tab.card.complaint.link.guidance.url"))
+    ))
+}
+
 @cardContainer(CardContainerModel(
     header = Some(messages("ptap.support.tab.cards.header")),
     defaultInset = HtmlFormat.empty,
@@ -104,6 +110,7 @@
         childBenefitCard(),
         marriageAllowanceCard(),
         annualTaxSummaryCard(),
-        nationalInsuranceStatePensionCard()
+        nationalInsuranceStatePensionCard(),
+        complainToHmrcCard()
     )
 ))
