@@ -231,7 +231,7 @@ class SupportViewSpec extends ViewSpec {
       assertContainsLink(
         welshDoc,
         "Gwneud, diweddaru neu adolygu cwyn.",
-        "https://www.gov.uk/complain-about-hmrc"
+        "https://www.gov.uk/cwyno-am-cthem"
       )
     }
 

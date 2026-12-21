@@ -982,4 +982,4 @@ ptap.support.tab.card.insurance.state.pension.link.enquiries=Ymholiadau cyffredi
 ptap.support.tab.card.insurance.state.pension.link.enquiries.url=https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy
 
 ptap.support.tab.card.complaint.link.guidance=Gwneud, diweddaru neu adolygu cwyn.
-ptap.support.tab.card.complaint.link.guidance.url=https://www.gov.uk/complain-about-hmrc
+ptap.support.tab.card.complaint.link.guidance.url=https://www.gov.uk/cwyno-am-cthem
