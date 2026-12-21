@@ -221,7 +221,7 @@ class SupportViewSpec extends ViewSpec {
     "render Complain to HMRC card link text and href in English" in
       assertContainsLink(
         document,
-        "Make, update or review a complaint",
+        "Make, update or review a complaint.",
         "https://www.gov.uk/complain-about-hmrc"
       )
 
