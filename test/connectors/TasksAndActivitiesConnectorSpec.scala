@@ -46,18 +46,16 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
       |    {
       |      "activityType": "task",
       |      "en": {
-      |        "header": "You owe HMRC £500.",
-      |        "body": "You owe tax for tax year 2026 to 2027",
-      |        "url": "/tax-you-paid",
-      |        "hint": "Due 31 January 2027",
-      |        "dateTag": "govuk-tag--orange"
+      |        "header": "PAYE 2023 to 2024: Claim your tax refund",
+      |        "body": "You paid too much tax. HMRC owes you £84.23.",
+      |        "url": "/tax-you-paid/2023-2024/paid-too-much",
+      |        "hint": "Sent 18 September 2024"
       |      },
       |      "cy": {
-      |        "header": "Mae arnoch £500 i CThEF.",
-      |        "body": "Mae arnoch dreth ar gyfer blwyddyn dreth 2026 i 2027",
-      |        "url": "/treth-a-dalwyd-gennych",
-      |        "hint": "Yn ddyledus 31 Ionawr 2027",
-      |        "dateTag": "govuk-tag--orange"
+      |        "header": "TWE 2023 i 2024: Hawlio’ch ad-daliad treth",
+      |        "body": "Rydych wedi talu gormod o dreth. Mae ar CThEF £84.23 i chi.",
+      |        "url": "/tax-you-paid/2023-2024/paid-too-much",
+      |        "hint": "Wedi’i anfon 18 Medi 2024"
       |      }
       |    }
       |  ]
@@ -73,13 +71,13 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
       result mustBe Right(
         Seq(
           Task(
-            "You owe HMRC £500.",
+            "PAYE 2023 to 2024: Claim your tax refund",
             TaskStatus.Incomplete,
-            Some("/tax-you-paid"),
-            Some("You owe tax for tax year 2026 to 2027"),
-            Some("Due 31 January 2027"),
+            Some("/tax-you-paid/2023-2024/paid-too-much"),
+            Some("You paid too much tax. HMRC owes you £84.23."),
+            Some("Sent 18 September 2024"),
             ActivityType.Task,
-            Some(TagColour.Orange)
+            None
           )
         )
       )
@@ -94,13 +92,13 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
       result mustBe Right(
         Seq(
           Task(
-            "Mae arnoch £500 i CThEF.",
+            "TWE 2023 i 2024: Hawlio’ch ad-daliad treth",
             TaskStatus.Incomplete,
-            Some("/treth-a-dalwyd-gennych"),
-            Some("Mae arnoch dreth ar gyfer blwyddyn dreth 2026 i 2027"),
-            Some("Yn ddyledus 31 Ionawr 2027"),
+            Some("/tax-you-paid/2023-2024/paid-too-much"),
+            Some("Rydych wedi talu gormod o dreth. Mae ar CThEF £84.23 i chi."),
+            Some("Wedi’i anfon 18 Medi 2024"),
             ActivityType.Task,
-            Some(TagColour.Orange)
+            None
           )
         )
       )
@@ -227,7 +225,10 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
     }
 
     "ignore unsupported date tag values" in {
-      val unsupportedTagResponse = response.replace("govuk-tag--orange", "arbitrary-css-class")
+      val unsupportedTagResponse = response.replace(
+        "\"hint\": \"Sent 18 September 2024\"",
+        "\"hint\": \"Sent 18 September 2024\", \"dateTag\": \"arbitrary-css-class\""
+      )
       stubPost(url, OK, Some(requestBody), Some(unsupportedTagResponse))
 
       val result = connector.getTasks(generatedNino, Lang("en")).value.futureValue
@@ -236,8 +237,7 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
     }
 
     "accept responses with no date tag" in {
-      val responseWithoutDateTag = response.replace(",\n        \"dateTag\": \"govuk-tag--orange\"", "")
-      stubPost(url, OK, Some(requestBody), Some(responseWithoutDateTag))
+      stubPost(url, OK, Some(requestBody), Some(response))
 
       val result = connector.getTasks(generatedNino, Lang("en")).value.futureValue
 
