@@ -16,7 +16,8 @@
 
 package testUtils
 
-import models.{CardHeading, CardType, HmrcCardModel}
+import models.{CardBody, CardHeading, CardHint, CardType, HmrcCardModel}
+import play.twirl.api.Html
 
 object HmrcCardModelFixtures {
 
@@ -46,6 +47,28 @@ object HmrcCardModelFixtures {
     heading = CardHeading(text = "Payment received", url = Some("/check-income-tax"), opensNewTab = false),
     body = None,
     hint = None
+  )
+
+  val p800OverpaymentTaskEnglish: HmrcCardModel = HmrcCardModel(
+    cardType = CardType.BasicCard,
+    heading = CardHeading(
+      text = "PAYE 2023 to 2024: Claim your tax refund",
+      url = Some("/tax-you-paid/2023-2024/paid-too-much"),
+      opensNewTab = false
+    ),
+    body = Some(CardBody(Html("You paid too much tax. HMRC owes you £84.23."))),
+    hint = Some(CardHint(Html("Sent 18 September 2024"), None))
+  )
+
+  val p800OverpaymentTaskWelsh: HmrcCardModel = HmrcCardModel(
+    cardType = CardType.BasicCard,
+    heading = CardHeading(
+      text = "TWE 2023 i 2024: Hawlio’ch ad-daliad treth",
+      url = Some("/tax-you-paid/2023-2024/paid-too-much"),
+      opensNewTab = false
+    ),
+    body = Some(CardBody(Html("Rydych wedi talu gormod o dreth. Mae ar CThEF £84.23 i chi."))),
+    hint = Some(CardHint(Html("Wedi’i anfon 18 Medi 2024"), None))
   )
 
   val taskCards: Seq[HmrcCardModel] = Seq(taskCard1, taskCard2)
