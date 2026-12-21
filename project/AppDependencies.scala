@@ -5,7 +5,7 @@ object AppDependencies {
 
   private val playVersion               = "play-30"
   private val cryptoVersion             = "8.4.0"
-  private val scaWrapperVersion         = "6.6.0"
+  private val scaWrapperVersion         = "6.7.0"
   private val mongoFeatureClientVersion = "2.5.0"
   private val playFrontendHmrcVersion   = "13.19.0"
 
