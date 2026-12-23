@@ -96,7 +96,7 @@ class TasksServiceSpec extends BaseSpec {
       |  </div>
       |""".stripMargin
 
-  private def userRequest: UserRequest[AnyContent] = UserRequest(
+  private def userRequestFor(path: String): UserRequest[AnyContent] = UserRequest(
     generatedNino,
     NonFilerSelfAssessmentUser,
     Credentials("credId", "GovernmentGateway"),
@@ -105,35 +105,62 @@ class TasksServiceSpec extends BaseSpec {
     Set.empty,
     None,
     None,
-    FakeRequest(),
+    FakeRequest("GET", path),
     UserAnswers.empty
   )
 
+  private def userRequest: UserRequest[AnyContent] = userRequestFor("/personal-account")
+
+  private def userRequestWithPtad: UserRequest[AnyContent] = userRequestFor("/personal-account?ptad=true")
+
   "getListOfTasks" when {
-    "the Tasks and Activities Service toggle is disabled" must {
-      "use the existing task logic" in {
-        implicit val request: UserRequest[AnyContent] = userRequest
-        when(mockConfigDecorator.taxCalcHomePageUrl).thenReturn("http://link/to/taxcalc")
-        when(mockFeatureFlagService.get(ArgumentMatchers.eq(TasksAndActivitiesServiceToggle)))
-          .thenReturn(Future.successful(FeatureFlag(TasksAndActivitiesServiceToggle, false)))
-        when(mockFeatureFlagService.get(ArgumentMatchers.eq(ShowTaxCalcTileToggle)))
-          .thenReturn(Future.successful(FeatureFlag(ShowTaxCalcTileToggle, true)))
-        when(mockTaxCalcPartialService.getTaxCalcPartial(any())).thenReturn(
-          Future.successful(Seq(SummaryCardPartial("tc1", Html(underpaid), Underpaid, 2026)))
-        )
+    "the Tasks and Activities Service toggle is disabled" must
+      List("/personal-account", "/personal-account?ptad=true").foreach { path =>
+        s"use the existing task logic for $path" in {
+          implicit val request: UserRequest[AnyContent] = userRequestFor(path)
+          when(mockConfigDecorator.taxCalcHomePageUrl).thenReturn("http://link/to/taxcalc")
+          when(mockFeatureFlagService.get(ArgumentMatchers.eq(TasksAndActivitiesServiceToggle)))
+            .thenReturn(Future.successful(FeatureFlag(TasksAndActivitiesServiceToggle, false)))
+          when(mockFeatureFlagService.get(ArgumentMatchers.eq(ShowTaxCalcTileToggle)))
+            .thenReturn(Future.successful(FeatureFlag(ShowTaxCalcTileToggle, true)))
+          when(mockTaxCalcPartialService.getTaxCalcPartial(any())).thenReturn(
+            Future.successful(Seq(SummaryCardPartial("tc1", Html(underpaid), Underpaid, 2026)))
+          )
 
-        val result = service.getListOfTasks.futureValue
+          val result = service.getListOfTasks.futureValue
 
-        result mustBe Seq(
-          Task("You owe £500 for tax year 2026 to 2027", TaskStatus.Incomplete, "http://link/to/taxcalc", None)
-        )
-        verify(mockTasksAndActivitiesConnector, times(0)).getTasks(any(), any())(any(), any())
+          result mustBe Seq(
+            Task("You owe £500 for tax year 2026 to 2027", TaskStatus.Incomplete, "http://link/to/taxcalc", None)
+          )
+          verify(mockTasksAndActivitiesConnector, times(0)).getTasks(any(), any())(any(), any())
+        }
       }
-    }
 
-    "the Tasks and Activities Service toggle is enabled" must {
+    "the Tasks and Activities Service toggle is enabled but the ptad query parameter is not true" must
+      List("/personal-account", "/personal-account?ptad=false", "/personal-account?ptap=true").foreach { path =>
+        s"use the existing task logic for $path" in {
+          implicit val request: UserRequest[AnyContent] = userRequestFor(path)
+          when(mockConfigDecorator.taxCalcHomePageUrl).thenReturn("http://link/to/taxcalc")
+          when(mockFeatureFlagService.get(ArgumentMatchers.eq(TasksAndActivitiesServiceToggle)))
+            .thenReturn(Future.successful(FeatureFlag(TasksAndActivitiesServiceToggle, true)))
+          when(mockFeatureFlagService.get(ArgumentMatchers.eq(ShowTaxCalcTileToggle)))
+            .thenReturn(Future.successful(FeatureFlag(ShowTaxCalcTileToggle, true)))
+          when(mockTaxCalcPartialService.getTaxCalcPartial(any())).thenReturn(
+            Future.successful(Seq(SummaryCardPartial("tc1", Html(underpaid), Underpaid, 2026)))
+          )
+
+          val result = service.getListOfTasks.futureValue
+
+          result mustBe Seq(
+            Task("You owe £500 for tax year 2026 to 2027", TaskStatus.Incomplete, "http://link/to/taxcalc", None)
+          )
+          verify(mockTasksAndActivitiesConnector, times(0)).getTasks(any(), any())(any(), any())
+        }
+      }
+
+    "the Tasks and Activities Service toggle is enabled and the ptad query parameter is true" must {
       "return tasks from the Tasks and Activities service" in {
-        implicit val request: UserRequest[AnyContent] = userRequest
+        implicit val request: UserRequest[AnyContent] = userRequestWithPtad
         val tasks                                     =
           Seq(Task("You owe £500 for tax year 2026 to 2027", TaskStatus.Incomplete, "/tax-you-paid", None))
 
@@ -149,7 +176,7 @@ class TasksServiceSpec extends BaseSpec {
       }
 
       "handle an empty response from the Tasks and Activities service" in {
-        implicit val request: UserRequest[AnyContent] = userRequest
+        implicit val request: UserRequest[AnyContent] = userRequestWithPtad
 
         when(mockFeatureFlagService.get(ArgumentMatchers.eq(TasksAndActivitiesServiceToggle)))
           .thenReturn(Future.successful(FeatureFlag(TasksAndActivitiesServiceToggle, true)))
@@ -162,7 +189,7 @@ class TasksServiceSpec extends BaseSpec {
       }
 
       "handle an error from the Tasks and Activities service" in {
-        implicit val request: UserRequest[AnyContent] = userRequest
+        implicit val request: UserRequest[AnyContent] = userRequestWithPtad
 
         when(mockFeatureFlagService.get(ArgumentMatchers.eq(TasksAndActivitiesServiceToggle)))
           .thenReturn(Future.successful(FeatureFlag(TasksAndActivitiesServiceToggle, true)))
