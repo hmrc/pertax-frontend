@@ -347,6 +347,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       content.select("ul.hmrc-card__container").attr("aria-labelledby") mustBe "tab-content-header"
       content.select("h3.hmrc-card__heading").size() mustBe 2
       content.text() must include("Tax code change")
+      content.select("p.govuk-details__text a").attr("href") mustBe "/personal-account?ptad=true"
       content.text() must not include "You owe tax for 2023-24"
     }
 
