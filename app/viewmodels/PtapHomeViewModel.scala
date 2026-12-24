@@ -20,6 +20,7 @@ import models.{MyService, OtherService}
 import views.html.components.TabDefaultInsetText
 import play.api.i18n.Messages
 import play.twirl.api.Html
+import util.PtadQueryParam
 
 enum TabEnum(val name: String):
   case Task extends TabEnum("your-tasks")
@@ -28,8 +29,8 @@ enum TabEnum(val name: String):
   case News extends TabEnum("hmrc-news")
   case Support extends TabEnum("support")
 
-  def href(ptap: Option[String] = None): String                              = {
-    val queryString = ptap.fold("")(v => s"?ptap=$v")
+  def href(ptad: Option[String] = None): String                              = {
+    val queryString = ptad.fold("")(v => s"?${PtadQueryParam.name}=$v")
     this match {
       case Tax => s"/personal-account$queryString"
       case tab => s"/personal-account/${tab.name}$queryString"
