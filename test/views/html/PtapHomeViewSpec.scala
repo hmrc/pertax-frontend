@@ -227,6 +227,61 @@ class PtapHomeViewSpec extends ViewSpec {
       doc.select(".hmrc-card__heading").text() must include("HMRC owes you a refund for 2022-23")
     }
 
+    "render the P800 tax overpayment task in English" in {
+      implicit val userRequest: UserRequest[AnyContentAsEmpty.type] = buildUserRequest(request = FakeRequest())
+      val viewModel                                                 = homeViewModel.copy(
+        secondaryNav = defaultSecondaryNav.copy(
+          items = defaultSecondaryNav.items.map { item =>
+            if item.href == Task.href(Some("?ptap=true")) then item.copy(current = true, notificationCount = Some(1))
+            else item.copy(current = false)
+          }
+        ),
+        tabContent = List(taskTabContent(Seq(HmrcCardModelFixtures.p800OverpaymentTaskEnglish)))
+      )
+      val doc                                                       = asDocument(home(viewModel).toString)
+
+      doc.getElementById("tab-content-header").text() mustBe "Your tasks"
+      doc.select(".hmrc-notification-badge").text() mustBe "1"
+      doc.select(".hmrc-card").size() mustBe 1
+      doc.select(".hmrc-card__heading a").text() mustBe "PAYE 2023 to 2024: Claim your tax refund"
+      doc.select(".hmrc-card__heading a").attr("href") mustBe "/tax-you-paid/2023-2024/paid-too-much"
+      doc.select(".hmrc-card > .govuk-body").text() mustBe "You paid too much tax. HMRC owes you £84.23."
+      doc.select(".hmrc-card .govuk-hint").text() mustBe "Sent 18 September 2024"
+      doc.select(".hmrc-card .govuk-tag").size() mustBe 0
+    }
+
+    "render the P800 tax overpayment task in Welsh" in {
+      implicit val userRequest: UserRequest[AnyContentAsEmpty.type] = buildUserRequest(request = FakeRequest())
+      val viewModel                                                 = homeViewModel.copy(
+        secondaryNav = defaultSecondaryNav.copy(
+          items = defaultSecondaryNav.items.map { item =>
+            if item.href == Task.href(Some("?ptap=true")) then
+              item.copy(text = "Eich tasgau", current = true, notificationCount = Some(1))
+            else item.copy(current = false)
+          }
+        ),
+        tabContent = List(
+          CardContainerModel(
+            defaultInset = Task.defaultInset(Some("true"))(welshMessages),
+            header = Some("Eich tasgau"),
+            cards = Seq(HmrcCardModelFixtures.p800OverpaymentTaskWelsh),
+            headerId = Some("tab-content-header")
+          )
+        )
+      )
+      val doc                                                       = asDocument(home(viewModel)(userRequest, welshMessages).toString)
+
+      doc.getElementById("tab-content-header").text() mustBe "Eich tasgau"
+      doc.select(".hmrc-notification-badge").text() mustBe "1"
+      doc.select(".hmrc-card").size() mustBe 1
+      doc.select(".hmrc-card__heading a").text() mustBe "TWE 2023 i 2024: Hawlio’ch ad-daliad treth"
+      doc.select(".hmrc-card__heading a").attr("href") mustBe "/tax-you-paid/2023-2024/paid-too-much"
+      doc.select(".hmrc-card > .govuk-body").text() mustBe
+        "Rydych wedi talu gormod o dreth. Mae ar CThEF £84.23 i chi."
+      doc.select(".hmrc-card .govuk-hint").text() mustBe "Wedi’i anfon 18 Medi 2024"
+      doc.select(".hmrc-card .govuk-tag").size() mustBe 0
+    }
+
     "render the task count badge on the tasks tab nav item" in {
       implicit val userRequest: UserRequest[AnyContentAsEmpty.type] = buildUserRequest(request = FakeRequest())
       val doc                                                       = asDocument(home(homeViewModel).toString)
