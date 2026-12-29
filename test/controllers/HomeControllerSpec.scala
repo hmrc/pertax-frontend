@@ -224,8 +224,8 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       Option(content.getElementById("taxes-and-benefits-heading")) mustBe defined
     }
 
-    "Render to the Taxes and benefits tab without redirecting when HomePagePersonalisationToggle is true and ptap param is true" in {
-      val path    = "/personal-account?ptap=true"
+    "Render to the Taxes and benefits tab without redirecting when HomePagePersonalisationToggle is true and ptad param is true" in {
+      val path    = "/personal-account?ptad=true"
       val request = FakeRequest("GET", path)
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
@@ -245,7 +245,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
 
     }
 
-    "Render the Personalised home page when ptap param is absent and HomePagePersonalisationToggle is true" in {
+    "Render the Personalised home page when ptad param is absent and HomePagePersonalisationToggle is true" in {
       val request = FakeRequest("GET", "/personal-account")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
@@ -263,8 +263,8 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       assertPersonalisedHomePage(content)
     }
 
-    "Render the non Personalised home page when ptap param is present but HomePagePersonalisationToggle is false" in {
-      val path    = "/personal-account?ptap=true"
+    "Render the non Personalised home page when ptad param is present but HomePagePersonalisationToggle is false" in {
+      val path    = "/personal-account?ptad=true"
       val request = FakeRequest("GET", path)
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
@@ -283,7 +283,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
     }
 
     "fetch tab content once for Task tab and derive badge count from task cards" in {
-      val path    = "/personal-account/your-tasks?ptap=true"
+      val path    = "/personal-account/your-tasks?ptad=true"
       val request = FakeRequest("GET", path)
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
@@ -317,7 +317,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
     }
 
     "fetch tab content once for the Activity tab and render only activity cards" in {
-      val request = FakeRequest("GET", "/personal-account/recent-activity?ptap=true")
+      val request = FakeRequest("GET", "/personal-account/recent-activity?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -347,11 +347,12 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       content.select("ul.hmrc-card__container").attr("aria-labelledby") mustBe "tab-content-header"
       content.select("h3.hmrc-card__heading").size() mustBe 2
       content.text() must include("Tax code change")
+      content.select("p.govuk-details__text a").attr("href") mustBe "/personal-account?ptad=true"
       content.text() must not include "You owe tax for 2023-24"
     }
 
     "fetch tab content once for a non-card tab without rendering task or activity cards" in {
-      val request = FakeRequest("GET", "/personal-account/hmrc-news?ptap=true")
+      val request = FakeRequest("GET", "/personal-account/hmrc-news?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -399,10 +400,10 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       assertClassicHomePage(content)
     }
 
-    "render the new design when HomePagePersonalisationToggle is true and ptap param is true and the NINO is eligible" in {
+    "render the new design when HomePagePersonalisationToggle is true and ptad param is true and the NINO is eligible" in {
       // NINO AA000009A: last numeric digit is 9; configure rollout list to include 9
       val eligibleNino = Nino("AA000009A")
-      val request      = FakeRequest("GET", "/personal-account?ptap=true")
+      val request      = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -506,7 +507,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       // helpeeNinoOrElse resolves to the principal NINO — new design must be shown
       val authNino      = Nino("AA000008A")
       val principalNino = Nino("AA000009A")
-      val request       = FakeRequest("GET", "/personal-account?ptap=true")
+      val request       = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -547,7 +548,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       // Trusted helper present but principalNino is None — helpeeNinoOrElse falls back to authNino
       // authNino AA000009A (last digit 9) is eligible — new design must be shown
       val authNino = Nino("AA000009A")
-      val request  = FakeRequest("GET", "/personal-account?ptap=true")
+      val request  = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -648,7 +649,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
     }
 
     "Render the Tax tab with personalised services when accessing /personal-account/taxes-and-benefits" in {
-      val request = FakeRequest("GET", "/personal-account/taxes-and-benefits?ptap=true")
+      val request = FakeRequest("GET", "/personal-account/taxes-and-benefits?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -690,7 +691,7 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       content.text() must include("Child Benefit hint")
     }
 
-    "Render the Personalised home page when the ptap query parameter is missing and HomePagePersonalisationToggle is true" in {
+    "Render the Personalised home page when the ptad query parameter is missing and HomePagePersonalisationToggle is true" in {
       val request = FakeRequest("GET", "/personal-account")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
@@ -709,8 +710,8 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       assertPersonalisedHomePage(content)
     }
 
-    "Render the Personalised home page with query parameters and when toggle is enabled and the NINO is not eligible" in {
-      val request = FakeRequest("GET", "/personal-account?ptap=true")
+    "Render the current design when the ptad query parameter is present but the NINO is not eligible" in {
+      val request = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -728,11 +729,11 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       redirectLocation(result) mustBe None
 
       val content = Jsoup.parse(contentAsString(result))
-      assertPersonalisedHomePage(content)
+      assertClassicHomePage(content)
     }
 
     "Render the current design when the HomePagePersonalisationToggle is disabled" in {
-      val request = FakeRequest("GET", "/personal-account?ptap=true")
+      val request = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -750,8 +751,8 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       assertClassicHomePage(content)
     }
 
-    "Preserve the ptap query parameter in the secondary navigation tab links" in {
-      val request = FakeRequest("GET", "/personal-account?ptap=true")
+    "Preserve the ptad query parameter in the secondary navigation tab links" in {
+      val request = FakeRequest("GET", "/personal-account?ptad=true")
         .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
         .asInstanceOf[Request[AnyContent]]
 
@@ -765,7 +766,38 @@ class HomeControllerSpec extends BaseSpec with WireMockHelper with CitizenDetail
       status(result) mustBe OK
 
       val content = Jsoup.parse(contentAsString(result))
-      content.select("a[href*=\"?ptap=true\"]").size() must be > 0
+      content.select("a[href*=\"?ptad=true\"]").size() must be > 0
+    }
+
+    List(
+      (true, "/personal-account?ptad=true", 1),
+      (true, "/personal-account", 0),
+      (true, "/personal-account?ptad=false", 0),
+      (true, "/personal-account?ptap=true", 0),
+      (false, "/personal-account?ptad=true", 0),
+      (false, "/personal-account", 0)
+    ).foreach { case (toggleEnabled, path, expectedLinks) =>
+      s"Render the redesign with $expectedLinks Activity tab link(s) when PtapActivityTabToggle is $toggleEnabled for $path" in {
+        val request = FakeRequest("GET", path)
+          .withSession(HeaderNames.xSessionId -> "FAKE_SESSION_ID")
+          .asInstanceOf[Request[AnyContent]]
+
+        when(mockFeatureFlagService.get(HomePagePersonalisationToggle))
+          .thenReturn(Future.successful(FeatureFlag(HomePagePersonalisationToggle, isEnabled = true)))
+
+        when(mockFeatureFlagService.get(PtapActivityTabToggle))
+          .thenReturn(Future.successful(FeatureFlag(PtapActivityTabToggle, isEnabled = toggleEnabled)))
+
+        val appLocal   = appBuilder.build()
+        val controller = appLocal.injector.instanceOf[HomeController]
+        val result     = controller.index()(request)
+
+        status(result) mustBe OK
+
+        val content = Jsoup.parse(contentAsString(result))
+        assertPersonalisedHomePage(content)
+        content.select("nav a[href^=\"/personal-account/recent-activity\"]").size() mustBe expectedLinks
+      }
     }
 
   }

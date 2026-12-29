@@ -30,6 +30,7 @@ import uk.gov.hmrc.sca.config.BackLinkConfig
 import uk.gov.hmrc.sca.models.{BannerConfig, TrustedHelper}
 import uk.gov.hmrc.sca.services.WrapperService
 import uk.gov.hmrc.sca.utils.Keys
+import util.PtadQueryParam
 import views.html.components.{AdditionalJavascript, HeadBlock}
 
 import javax.inject.Inject
@@ -91,8 +92,7 @@ class MainViewImpl @Inject() (
     val trustedHelper: Option[TrustedHelper] =
       Try(request.asInstanceOf[UserRequest[_]]).toOption.flatMap(_.trustedHelper)
 
-    val ptapOpt: Option[String] =
-      request.queryString.get("ptap").flatMap(_.headOption).filter(_ == "true")
+    val ptadOpt: Option[String] = PtadQueryParam.value(request)
 
     val fullPageTitle = s"$pageTitle - ${messages("label.your_personal_tax_account_gov_uk")}"
 
@@ -102,7 +102,7 @@ class MainViewImpl @Inject() (
       pageTitle = Some(fullPageTitle),
       serviceNameKey = Some(messages(serviceName)),
       serviceURLs = ServiceURLs(
-        serviceUrl = Some(appConfig.personalAccount + ptapOpt.fold("")(v => s"?ptap=$v")),
+        serviceUrl = Some(appConfig.personalAccount + ptadOpt.fold("")(v => s"?${PtadQueryParam.name}=$v")),
         signOutUrl = Some(
           controllers.routes.ApplicationController
             .signout(Some(RedirectUrl(appConfig.getFeedbackSurveyUrl(appConfig.defaultOrigin))), None)
@@ -126,15 +126,16 @@ class MainViewImpl @Inject() (
       fullWidth = fullWidth,
       hideMenuBar = hideAccountMenu,
       disableSessionExpired = disableSessionExpired
-    )(messages, withPtapInHomeLink(request, ptapOpt))
+    )(messages, withPtadInHomeLink(request, ptadOpt))
   }
 
-  private def withPtapInHomeLink(request: Request[_], ptapOpt: Option[String]): Request[_] = {
+  private def withPtadInHomeLink(request: Request[_], ptadOpt: Option[String]): Request[_] = {
     val updated = for {
-      ptapValue   <- ptapOpt
+      ptadValue   <- ptadOpt
       wrapperData <- request.attrs.get(Keys.wrapperDataKey)
       updatedMenu  = wrapperData.menuItemConfig.map {
-                       case item if item.id == "home" => item.copy(href = s"${item.href}?ptap=$ptapValue")
+                       case item if item.id == "home" =>
+                         item.copy(href = s"${item.href}?${PtadQueryParam.name}=$ptadValue")
                        case item                      => item
                      }
     } yield request.addAttr(Keys.wrapperDataKey, wrapperData.copy(menuItemConfig = updatedMenu))

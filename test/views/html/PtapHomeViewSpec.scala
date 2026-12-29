@@ -73,10 +73,10 @@ class PtapHomeViewSpec extends ViewSpec {
   private val defaultSecondaryNav = SecondaryNavModel(
     classes = Some("govuk-!-margin-bottom-6"),
     items = Seq(
-      TabModel(text = "Your tasks", href = Task.href(Some("?ptap=true")), notificationCount = Some(2)),
-      TabModel(text = "Taxes and benefits", href = Tax.href(Some("?ptap=true")), current = true),
-      TabModel(text = "HMRC news", href = News.href(Some("?ptap=true"))),
-      TabModel(text = "Support", href = Support.href(Some("?ptap=true")))
+      TabModel(text = "Your tasks", href = Task.href(Some("?ptad=true")), notificationCount = Some(2)),
+      TabModel(text = "Taxes and benefits", href = Tax.href(Some("?ptad=true")), current = true),
+      TabModel(text = "HMRC news", href = News.href(Some("?ptad=true"))),
+      TabModel(text = "Support", href = Support.href(Some("?ptad=true")))
     )
   )
 
@@ -364,7 +364,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -396,7 +396,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -423,7 +423,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -456,7 +456,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -500,7 +500,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -543,7 +543,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -589,7 +589,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text
@@ -635,7 +635,7 @@ class PtapHomeViewSpec extends ViewSpec {
 
       val details_text = details.select("p.govuk-details__text")
       val link1        = details_text.select("a[href=/personal-account/messages].govuk-link")
-      val link2        = details_text.select("a[href=/personal-account?ptap=true].govuk-link")
+      val link2        = details_text.select("a[href=/personal-account?ptad=true].govuk-link")
       link1.text() must not be null
       link2.text() must not be null
       details_text

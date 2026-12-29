@@ -33,7 +33,7 @@ import services.*
 import uk.gov.hmrc.domain.Nino
 import uk.gov.hmrc.mongoFeatureToggles.services.FeatureFlagService
 import uk.gov.hmrc.time.CurrentTaxYear
-import util.AlertBannerHelper
+import util.{AlertBannerHelper, PtadQueryParam}
 import viewmodels.{AlertBanner, CardContainerModel, HomeViewModel, NewsAndUpdates, PtapAlertBanner, PtapHomeViewModel, SecondaryNavModel, TabEnum, TabModel}
 import viewmodels.TabEnum.*
 import views.html.{HomeView, PtapHomeView}
@@ -76,17 +76,16 @@ class HomeController @Inject() (
       }
     }
 
-  private def ptapParam(implicit request: UserRequest[AnyContent]): Option[String] =
-    request.queryString.get("ptap").flatMap(_.headOption).filter(_ == "true")
+  private def ptadParam(implicit request: UserRequest[AnyContent]): Option[String] =
+    PtadQueryParam.value(request)
 
   private def isPersonalisationEnabledAndNinoEligible(implicit
     request: UserRequest[AnyContent]
   ): Future[Boolean] =
     featureFlagService.get(HomePagePersonalisationToggle).map { toggle =>
       toggle.isEnabled
-      && (ptapParam.isDefined ||
-        configDecorator.ptapHomepageNinoRolloutLastNumericDigits
-          .contains(request.helpeeNinoOrElse.nino.filter(_.isDigit).last.asDigit))
+      && configDecorator.ptapHomepageNinoRolloutLastNumericDigits
+        .contains(request.helpeeNinoOrElse.nino.filter(_.isDigit).last.asDigit)
     }
 
   private def personalisationHomePageTab(tab: String)(implicit
@@ -111,7 +110,7 @@ class HomeController @Inject() (
         val fHomePageServices        =
           if (currentTab == Tax) homePageServicesProvider.getHomePageServices(isRedesign = true)
           else Future.successful(HomePageServices(Seq.empty))
-        val fActivityTabEnabled      = featureFlagService.get(PtapActivityTabToggle).map(_.isEnabled)
+        val fActivityTabEnabled      = featureFlagService.get(PtapActivityTabToggle).map(_.isEnabled && ptadParam.isDefined)
 
         for {
           breathingSpaceIndicator <- fBreathingSpaceIndicator
@@ -130,7 +129,7 @@ class HomeController @Inject() (
             case Task | Activity =>
               List(
                 CardContainerModel(
-                  defaultInset = currentTab.defaultInset(ptapParam),
+                  defaultInset = currentTab.defaultInset(ptadParam),
                   header = currentTab.cardContainerHeading,
                   cards = tabContentCards.tabCards,
                   headerId = Some("tab-content-header")
@@ -169,7 +168,7 @@ class HomeController @Inject() (
     val activityTabItem = Option.when(showActivityTab)(
       TabModel(
         text = messages("ptap.support.uya.p3.sub"),
-        href = Activity.href(ptapParam),
+        href = Activity.href(ptadParam),
         current = currentTab == Activity
       )
     )
@@ -179,14 +178,14 @@ class HomeController @Inject() (
         Some(
           TabModel(
             text = messages("ptap.support.uya.p4.sub"),
-            href = Tax.href(ptapParam),
+            href = Tax.href(ptadParam),
             current = currentTab == Tax
           )
         ),
         Some(
           TabModel(
             text = messages("ptap.support.uya.p2.sub"),
-            href = Task.href(ptapParam),
+            href = Task.href(ptadParam),
             current = currentTab == Task,
             notificationCount = if (taskCount > 0) Some(taskCount) else None
           )
@@ -195,14 +194,14 @@ class HomeController @Inject() (
         Some(
           TabModel(
             text = messages("label.hmrc_news"),
-            href = News.href(ptapParam),
+            href = News.href(ptadParam),
             current = currentTab == News
           )
         ),
         Some(
           TabModel(
             text = messages("ptap.support.uya.p6.sub"),
-            href = Support.href(ptapParam),
+            href = Support.href(ptadParam),
             current = currentTab == Support
           )
         )

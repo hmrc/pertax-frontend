@@ -27,6 +27,7 @@ import services.partials.TaxCalcPartialService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.mongoFeatureToggles.services.FeatureFlagService
 import uk.gov.hmrc.play.partials.HeaderCarrierForPartialsConverter
+import util.PtadQueryParam
 import viewmodels.{Task, TaskStatus}
 import models.*
 import play.api.Logging
@@ -48,7 +49,7 @@ class TasksService @Inject() (
       featureFlagService
         .get(TasksAndActivitiesServiceToggle)
         .flatMap { tasksAndActivitiesFlag =>
-          if (tasksAndActivitiesFlag.isEnabled) {
+          if (tasksAndActivitiesFlag.isEnabled && PtadQueryParam.isPresent(request)) {
             getTasksAndActivitiesTasks
           } else {
             getExistingTasks
