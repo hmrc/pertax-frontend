@@ -20,7 +20,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.{equalTo, matching, postR
 import play.api.Application
 import play.api.i18n.Lang
 import models.TagColour
-import testUtils.WireMockHelper
+import testUtils.{HmrcCardModelFixtures, WireMockHelper}
 import uk.gov.hmrc.http.{Authorization, HeaderCarrier, UpstreamErrorResponse}
 import viewmodels.{ActivityType, Task, TaskStatus}
 
@@ -62,7 +62,33 @@ class TasksAndActivitiesConnectorSpec extends ConnectorSpec with WireMockHelper 
       |}
       |""".stripMargin
 
+  private val underpaymentResponse =
+    """{"cards":[{"activityType":"task",
+      |  "en":{
+      |    "header":"PAYE 2023 to 2024: Choose how to pay your underpaid tax",
+      |    "body":"You paid too little tax and owe HMRC £84.23. You can pay now or we can take it from your pay in 12 monthly instalments.",
+      |    "url":"/tax-you-paid/2023-2024/paid-too-little",
+      |    "hint":"Sent 18 September 2024"
+      |  },
+      |  "cy":{
+      |    "header":"TTWE 2023 i 2024: Dewiswch sut i dalu’ch treth a dandalwyd",
+      |    "body":"Rydych chi wedi talu rhy ychydig o dreth ac mae arnoch £84.23 i CThEF. Gallwch dalu nawr neu gallwn ei gymryd o’ch cyflog mewn 12 rhandaliad misol.",
+      |    "url":"/tax-you-paid/2023-2024/paid-too-little",
+      |    "hint":"Anfonwyd 18 Medi 2024"
+      |  }
+      |}]}""".stripMargin
+
   "getTasks" must {
+    "preserve the P800 underpayment choice in the requested language" in {
+      stubPost(url, OK, Some(requestBody), Some(underpaymentResponse))
+      connector.getTasks(generatedNino, Lang("en")).value.futureValue mustBe Right(
+        Seq(HmrcCardModelFixtures.underpaymentEnglish)
+      )
+      connector.getTasks(generatedNino, Lang("cy")).value.futureValue mustBe Right(
+        Seq(HmrcCardModelFixtures.underpaymentWelsh)
+      )
+    }
+
     "post the user and requested domains and return English card content" in {
       stubPost(url, OK, Some(requestBody), Some(response))
 

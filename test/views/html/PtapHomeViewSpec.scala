@@ -30,6 +30,7 @@ import play.api.mvc.AnyContentAsEmpty
 import play.api.test.FakeRequest
 import play.twirl.api.Html
 import repositories.JourneyCacheRepository
+import services.{TabContentService, TasksService}
 import testUtils.HmrcCardModelFixtures
 import testUtils.UserRequestFixture.buildUserRequest
 import uk.gov.hmrc.domain.SaUtrGenerator
@@ -225,6 +226,41 @@ class PtapHomeViewSpec extends ViewSpec {
       doc.select("h3.hmrc-card__heading").size() mustBe 2
       doc.select(".hmrc-card__heading").text() must include("You owe tax for 2023-24")
       doc.select(".hmrc-card__heading").text() must include("HMRC owes you a refund for 2022-23")
+    }
+
+    Seq(
+      ("English", HmrcCardModelFixtures.underpaymentEnglish, "Your tasks"),
+      ("English without a sent date", HmrcCardModelFixtures.underpaymentEnglish.copy(dateText = None), "Your tasks"),
+      ("Welsh", HmrcCardModelFixtures.underpaymentWelsh, "Eich tasgau")
+    ).foreach { case (language, task, heading) =>
+      s"render the P800 payment choice once in $language and exclude its activity from the task count" in {
+        val userRequest  = buildUserRequest(request = FakeRequest())
+        val lang         = if language == "Welsh" then welshMessages else messages
+        val tasksService = mock[TasksService]
+        val event        = task.copy(title = "P800 activity", activityType = viewmodels.ActivityType.Event)
+        when(tasksService.getListOfTasks(any(), any())).thenReturn(Future.successful(Seq(task, event)))
+        val cards        = new TabContentService(tasksService).getTaskAndTabCards(Task)(userRequest, lang).futureValue
+        val nav          = defaultSecondaryNav.copy(items = defaultSecondaryNav.items.map { item =>
+          if item.href == Task.href(Some("?ptap=true")) then
+            item.copy(text = heading, current = true, notificationCount = Some(cards.taskCount))
+          else item.copy(current = false)
+        })
+        val content      = taskTabContent(cards.tabCards).copy(
+          defaultInset = Task.defaultInset(Some("true"))(lang),
+          header = Task.cardContainerHeading(lang)
+        )
+        val model        = homeViewModel.copy(secondaryNav = nav, tabContent = List(content))
+        val doc          = asDocument(home(model)(userRequest, lang).toString)
+
+        doc.getElementById("tab-content-header").text() mustBe heading
+        doc.select(".hmrc-notification-badge").text() mustBe "1"
+        doc.select(".hmrc-card").size() mustBe 1
+        doc.select(".hmrc-card__heading a").text() mustBe task.title
+        doc.select(".hmrc-card__heading a").attr("href") mustBe "/tax-you-paid/2023-2024/paid-too-little"
+        doc.select(".hmrc-card > .govuk-body").text() mustBe task.hintText.get
+        Option(doc.selectFirst(".hmrc-card .govuk-hint")).map(_.text()) mustBe task.dateText
+        doc.select(".hmrc-card .govuk-tag").size() mustBe 0
+      }
     }
 
     "render the P800 tax overpayment task in English" in {

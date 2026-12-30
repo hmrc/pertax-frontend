@@ -18,8 +18,27 @@ package testUtils
 
 import models.{CardBody, CardHeading, CardHint, CardType, HmrcCardModel}
 import play.twirl.api.Html
+import viewmodels.{Task, TaskStatus}
 
 object HmrcCardModelFixtures {
+
+  val underpaymentEnglish: Task = Task(
+    title = "PAYE 2023 to 2024: Choose how to pay your underpaid tax",
+    status = TaskStatus.Incomplete,
+    href = Some("/tax-you-paid/2023-2024/paid-too-little"),
+    hintText = Some(
+      "You paid too little tax and owe HMRC £84.23. You can pay now or we can take it from your pay in 12 monthly instalments."
+    ),
+    dateText = Some("Sent 18 September 2024")
+  )
+
+  val underpaymentWelsh: Task = underpaymentEnglish.copy(
+    title = "TTWE 2023 i 2024: Dewiswch sut i dalu’ch treth a dandalwyd",
+    hintText = Some(
+      "Rydych chi wedi talu rhy ychydig o dreth ac mae arnoch £84.23 i CThEF. Gallwch dalu nawr neu gallwn ei gymryd o’ch cyflog mewn 12 rhandaliad misol."
+    ),
+    dateText = Some("Anfonwyd 18 Medi 2024")
+  )
 
   val taskCard1: HmrcCardModel = HmrcCardModel(
     cardType = CardType.BasicCard,
